@@ -81,7 +81,7 @@ pub struct AsyncIslands {
 
 /// The components of a module set that hydrate on their own, as
 /// (module, export name; "default" for the default export).
-fn client_components(set: &ModuleSet<'_>) -> BTreeSet<(String, String)> {
+pub(crate) fn client_components(set: &ModuleSet<'_>) -> BTreeSet<(String, String)> {
     let mut out = BTreeSet::new();
     for m in set.modules() {
         if crate::app::component_class(m.path, m.source) == "server" {

@@ -2448,13 +2448,33 @@ fn compile_page_in<'a>(
     let _ = island_id;
     // Environment reads the defines left (KR8310), in the client and
     // static modules that reach the browser or the static HTML. On a page
-    // rendered per request only `"client"` modules reach the browser.
+    // rendered per request only `"client"` modules reach the browser, and
+    // of an async page only what its client components import does.
+    let client_reached = server_islands.is_some().then(|| {
+        let components = crate::server_islands::client_components(&set);
+        let roots: Vec<usize> = set
+            .modules()
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| {
+                components.iter().any(|(path, _)| path == m.path)
+                    || tiers.module_tier(m.path) != Tier::Krate
+                    || m.program
+                        .directives
+                        .iter()
+                        .any(|d| d.directive == "use client")
+            })
+            .map(|(i, _)| i)
+            .collect();
+        crate::reach::reach(&set, &roots, tiers)
+    });
+    let in_browser = &client_reached.as_ref().unwrap_or(&reached).modules;
     for (i, m) in set.modules().iter().enumerate() {
         let cls = component_class(m.path, m.source);
         if in_node_modules(m.path)
             || !matches!(cls, "client" | "static")
             || ((server_only || request_time || server_islands.is_some())
-                && (cls != "client" || !reached.modules.contains(&i)))
+                && (cls != "client" || !in_browser.contains(&i)))
             || m.source.contains("\"server-only\"")
             || m.source.contains("'server-only'")
         {

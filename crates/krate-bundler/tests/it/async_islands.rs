@@ -829,3 +829,55 @@ export default async function Page() {
         out.diagnostics
     );
 }
+
+/// KR8310 on an async page: its own modules run on the server and may
+/// read the environment; what its client components import may not.
+#[test]
+fn an_async_page_reads_the_environment_in_its_modules() {
+    if !ready() {
+        return;
+    }
+    let dir = browser_project("async-islands-env");
+    let cfg = config(dir.path());
+    write(
+        dir.path(),
+        "src/db.ts",
+        "export const db = { url: process.env.DATABASE_URL };\n",
+    );
+    write(
+        dir.path(),
+        "src/shared.ts",
+        "export const api = process.env.API_URL;\n",
+    );
+    write(
+        dir.path(),
+        "src/counter.tsx",
+        r#"import { createSignal } from '@krate/runtime';
+import { api } from './shared';
+export function Counter() {
+  const [n, setN] = createSignal(0);
+  return <button onClick={() => setN(n() + 1)}>{api} {n()}</button>;
+}
+"#,
+    );
+    write(
+        dir.path(),
+        "src/pages/index.tsx",
+        r#"import { db } from '../db';
+import { Counter } from '../counter';
+export default async function Page() {
+  const url = await Promise.resolve(db.url);
+  return <main>{url ? 'on' : 'off'}<Counter /></main>;
+}
+"#,
+    );
+    let out = build(&cfg).unwrap_or_else(|e| panic!("{e:#?}"));
+    let reads: Vec<&str> = out
+        .diagnostics
+        .iter()
+        .filter(|d| d.code.as_str() == "KR8310")
+        .map(|d| d.message.as_str())
+        .collect();
+    assert_eq!(reads.len(), 1, "{reads:#?}");
+    assert!(reads[0].contains("API_URL"), "{reads:#?}");
+}
