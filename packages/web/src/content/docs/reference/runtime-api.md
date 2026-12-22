@@ -458,9 +458,17 @@ user()          // current data (or undefined)
 user.loading    // boolean
 user.error      // error or undefined
 user.state      // 'unresolved' | 'loading' | 'ready' | 'error' | 'refreshing'
-mutate(prev => ({ ...prev, name: 'new' }))  // optimistic update
+mutate(prev => ({ ...prev, name: 'new' }))  // change the data locally
 refetch()       // trigger re-fetch
 ```
+
+The third argument is optional:
+
+| Option | Meaning |
+|---|---|
+| `initialData` | Start `ready` with this data instead of loading |
+
+See [Data Fetching](/docs/features/data-fetching/#client-side-data-createresource).
 
 ### Class helpers & `Slot`
 

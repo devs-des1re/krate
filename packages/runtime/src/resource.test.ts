@@ -1,0 +1,118 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createResource } from './resource';
+import { createEffect, createRoot, createSignal } from './signal';
+
+const disposers: (() => void)[] = [];
+
+function mount<T>(fn: () => T): { value: T; dispose: () => void } {
+  let dispose = () => {};
+  const value = createRoot((d) => {
+    dispose = d;
+    return fn();
+  });
+  disposers.push(dispose);
+  return { value, dispose };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (err: unknown) => void;
+  const promise = new Promise<T>((a, b) => {
+    resolve = a;
+    reject = b;
+  });
+  return { promise, resolve, reject };
+}
+
+const settle = () => vi.advanceTimersByTimeAsync(0);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(async () => {
+  for (const dispose of disposers.splice(0)) dispose();
+  await settle();
+  vi.useRealTimers();
+});
+
+describe('createResource', () => {
+  it('loads, follows its source and keeps the old value meanwhile', async () => {
+    const [id, setId] = createSignal(1);
+    const { value } = mount(() => createResource(() => id(), async (n) => `user-${n}`));
+    const [user] = value;
+    await Promise.resolve();
+    expect(user.loading).toBe(true);
+    expect(user()).toBeUndefined();
+    await settle();
+    expect([user(), user.state, user.loading]).toEqual(['user-1', 'ready', false]);
+    setId(2);
+    await settle();
+    expect(user()).toBe('user-2');
+  });
+
+  it('ignores the answer of an older request', async () => {
+    const calls: Record<number, ReturnType<typeof deferred<string>>> = { 1: deferred(), 2: deferred() };
+    const [id, setId] = createSignal(1);
+    const { value } = mount(() => createResource(() => id(), (n) => calls[n]!.promise));
+    await settle();
+    setId(2);
+    await settle();
+    calls[2]!.resolve('new');
+    await settle();
+    calls[1]!.resolve('old');
+    await settle();
+    expect(value[0]()).toBe('new');
+  });
+
+  it('reports an error, then recovers on refetch as refreshing', async () => {
+    let fail = true;
+    const { value } = mount(() =>
+      createResource('a', async () => {
+        if (fail) throw new Error('down');
+        return 'up';
+      }),
+    );
+    const [data, { refetch }] = value;
+    await settle();
+    expect(data.state).toBe('error');
+    expect((data.error as Error).message).toBe('down');
+    fail = false;
+    const states: string[] = [];
+    mount(() => createEffect(() => void states.push(data.state)));
+    refetch();
+    await settle();
+    expect(states).toContain('refreshing');
+    expect([data(), data.error, data.state]).toEqual(['up', undefined, 'ready']);
+  });
+
+  it('aborts the request when its owner goes away', async () => {
+    let signal: AbortSignal | undefined;
+    const { dispose } = mount(() =>
+      createResource('a', (_s, opts) => {
+        signal = opts!.signal;
+        return new Promise<string>(() => {});
+      }),
+    );
+    await settle();
+    expect(signal!.aborted).toBe(false);
+    dispose();
+    await settle();
+    expect(signal!.aborted).toBe(true);
+  });
+});
+
+describe('initialData', () => {
+  it('starts ready and only fetches for a new source or a refetch', async () => {
+    const [id, setId] = createSignal(1);
+    const fetcher = vi.fn(async (n: number) => `user-${n}`);
+    const { value } = mount(() => createResource(() => id(), fetcher, { initialData: 'server' }));
+    const [user] = value;
+    expect([user(), user.loading, user.state]).toEqual(['server', false, 'ready']);
+    await settle();
+    expect(fetcher).not.toHaveBeenCalled();
+    setId(2);
+    await settle();
+    expect(user()).toBe('user-2');
+  });
+});

@@ -94,6 +94,19 @@ export default function P() {
 }
 
 #[test]
+fn resources_with_initial_data_render_it() {
+    let out = html(
+        r#"import { createResource } from '@krate/runtime';
+export default function P() {
+  const [user] = createResource(1, async (n) => `user-${n}`, { initialData: 'server' });
+  const [none] = createResource(1, async (n) => `user-${n}`, { retry: 2 });
+  return <p>{user.loading ? 'Loading...' : user()} {user.state} {none.loading ? 'wait' : none()}</p>;
+}"#,
+    );
+    assert_eq!(out, "<p>server ready wait</p>");
+}
+
+#[test]
 fn reducers_stores_and_deferred_values_start_from_their_initial_value() {
     let out = html(
         r#"import { createReducer, createExternalStore, createDeferredValue, createMemoDeps, createCallbackDeps, createEffectEvent, untrack } from '@krate/runtime';

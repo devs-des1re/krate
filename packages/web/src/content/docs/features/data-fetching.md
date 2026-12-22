@@ -225,7 +225,7 @@ const [data, actions] = createResource(source, fetcher);
 
 - **Reactive** - auto-refetches when the source signal changes.
 - **Abort** - in-flight requests are aborted when the source changes.
-- **Optimistic updates** - `mutate(prev => ...)`.
+- **Local changes** - `mutate(prev => ...)` changes the data in place.
 - **Manual refetch** - `refetch()`.
 
 ```tsx
@@ -243,6 +243,24 @@ export default function User({ id }) {
     </div>
   );
 }
+```
+
+A third argument takes options:
+
+```typescript
+const [data, actions] = createResource(source, fetcher, {
+  initialData: undefined,
+});
+```
+
+### Initial data
+
+Pass data you already have, for example from the page's props, as `initialData`.
+The resource starts `ready` with it, the HTML contains it, and the first request
+is only sent when the source changes or you call `refetch()`:
+
+```tsx
+const [posts, { refetch }] = createResource("/api/posts", getJson, { initialData: props.posts });
 ```
 
 ## Other request-time concerns

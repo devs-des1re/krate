@@ -61,7 +61,7 @@ export { createResource } from './resource.js';
 export { requestFormReset, getFormStatus, isServerAction, ServerActionError } from './actions.js';
 export type { FormStatus, ServerActionProxy } from './actions.js';
 export type { Context } from './context.js';
-export type { ResourceReturn, ResourceActions } from './resource.js';
+export type { ResourceReturn, ResourceActions, ResourceOptions } from './resource.js';
 export type { Component, PropsWithChildren, ComponentProps, RefCallback } from './dom.js';
 export type { RefObject, Ref, UseRefResult } from './signal.js';
 import './jsx-types.js';

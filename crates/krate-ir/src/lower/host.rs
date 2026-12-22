@@ -346,14 +346,21 @@ impl<'a> ApiFn<'a> {
             Api::CreateResource => {
                 // Nothing is fetched at build time: the resource is loading
                 // with no data, as the runtime's signals start.
-                self.cell(cx, CellKind::Store, &Value::Undefined);
-                // Its data is unknown (the browser loads it), not empty.
+                // With `initialData` it is ready from the start.
+                let initial = match args.get(2) {
+                    Some(options @ Value::Object(_)) => cx.get(options, "initialData")?,
+                    _ => Value::Undefined,
+                };
+                let ready = !matches!(initial, Value::Undefined);
+                self.cell(cx, CellKind::Store, &initial);
+                // Data the browser loads is unknown, not empty.
                 let read = cx.host_function(Rc::new(Getter {
-                    value: Value::Unknown,
+                    value: if ready { initial } else { Value::Unknown },
                 }));
-                cx.set(&read, "loading", Value::Bool(true))?;
+                cx.set(&read, "loading", Value::Bool(!ready))?;
                 cx.set(&read, "error", Value::Undefined)?;
-                cx.set(&read, "state", Value::str("unresolved"))?;
+                let state = if ready { "ready" } else { "unresolved" };
+                cx.set(&read, "state", Value::str(state))?;
                 let mutate = cx.host_function(Rc::new(Inert { name: "mutate" }));
                 let refetch = cx.host_function(Rc::new(Inert { name: "refetch" }));
                 let actions = cx.object(vec![

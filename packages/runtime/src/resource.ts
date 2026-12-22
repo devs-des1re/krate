@@ -1,7 +1,7 @@
 import { createSignal, createEffect, onCleanup } from './signal.js';
 
-export interface ResourceReturn<T> {
-  (): T | undefined;
+export interface ResourceReturn<T, I = undefined> {
+  (): T | I;
   loading: boolean;
   error: unknown;
   state: 'unresolved' | 'loading' | 'ready' | 'error' | 'refreshing';
@@ -10,6 +10,67 @@ export interface ResourceReturn<T> {
 export interface ResourceActions<T> {
   mutate: (fn: (prev: T | undefined) => T) => void;
   refetch: () => void;
+}
+
+export interface ResourceOptions<T> {
+  initialData?: T;
+}
+
+type Update = (prev: any) => any;
+
+interface Entry {
+  base: unknown;
+  has: boolean;
+  loading: boolean;
+  error: unknown;
+  state: ResourceReturn<unknown>['state'];
+  run: Promise<void> | null;
+  abort?: AbortController;
+  subs: Set<() => void>;
+}
+
+function newEntry(base: unknown, has: boolean): Entry {
+  return { base, has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', run: null, subs: new Set() };
+}
+
+function emit(e: Entry): void {
+  for (const sub of Array.from(e.subs)) sub();
+}
+
+function stop(e: Entry): void {
+  e.abort?.abort();
+  e.run = null;
+}
+
+function load(e: Entry, fetcher: (signal: AbortSignal) => Promise<unknown>, refresh: boolean): void {
+  stop(e);
+  const abort = (e.abort = new AbortController());
+  e.state = refresh ? 'refreshing' : 'loading';
+  e.loading = true;
+  e.error = undefined;
+  emit(e);
+  const finish = (apply: () => void) => {
+    if (abort.signal.aborted) return;
+    apply();
+    e.run = null;
+    e.loading = false;
+    emit(e);
+  };
+  e.run = fetcher(abort.signal).then(
+    (value) =>
+      finish(() => {
+        e.base = value;
+        e.has = true;
+        e.error = undefined;
+        e.state = 'ready';
+      }),
+    (err) =>
+      finish(() => {
+        const aborted = err?.name === 'AbortError';
+        if (!aborted) e.error = err;
+        e.state = aborted ? (e.has ? 'ready' : 'unresolved') : 'error';
+      }),
+  );
 }
 
 // Bridge to the optional Suspense module (shipped as a separate bundle). When
@@ -24,81 +85,68 @@ function suspenseHook(): SuspenseHook | undefined {
   return (globalThis as { __krateSuspenseHook?: SuspenseHook }).__krateSuspenseHook;
 }
 
+type Fetcher<T, S> = (source: S, opts?: { signal?: AbortSignal }) => Promise<T>;
+
 export function createResource<T, S = void>(
   source: (() => S) | S,
-  fetcher: (source: S, opts?: { signal?: AbortSignal }) => Promise<T>
+  fetcher: Fetcher<T, S>,
+  options: ResourceOptions<T> & { initialData: T },
+): [ResourceReturn<T, T>, ResourceActions<T>];
+export function createResource<T, S = void>(
+  source: (() => S) | S,
+  fetcher: Fetcher<T, S>,
+  options?: ResourceOptions<T>,
+): [ResourceReturn<T>, ResourceActions<T>];
+export function createResource<T, S = void>(
+  source: (() => S) | S,
+  fetcher: Fetcher<T, S>,
+  options: ResourceOptions<T> = {},
 ): [ResourceReturn<T>, ResourceActions<T>] {
-  const [data, setData] = createSignal<T | undefined>(undefined);
-  const [loading, setLoading] = createSignal(true);
+  const { initialData } = options;
+  const seeded = initialData !== undefined;
+  const [data, setData] = createSignal<T | undefined>(initialData);
+  const [loading, setLoading] = createSignal(!seeded);
   const [error, setError] = createSignal<unknown>(undefined);
-  const [state, setState] = createSignal<ResourceReturn<T>['state']>('unresolved');
+  const [state, setState] = createSignal<ResourceReturn<T>['state']>(seeded ? 'ready' : 'unresolved');
   const [version, setVersion] = createSignal(0);
 
-  let abortController: AbortController | undefined;
   const owner = suspenseHook()?.current() ?? null;
-  let inflight: Promise<void> | null = null;
   let notified: Promise<void> | null = null;
+  let entry: Entry = newEntry(initialData, seeded);
+  let first = true;
+  let src: S;
 
-  const getSourceValue = (): S => {
-    return typeof source === 'function' ? (source as () => S)() : source;
+  const sync = () => {
+    const e = entry;
+    if (e.has) setData(() => e.base as T);
+    setLoading(e.loading);
+    setError(() => e.error);
+    setState(e.state);
   };
 
-  const fetch = (): Promise<void> => {
-    const run = doFetch();
-    inflight = run;
-    run.then(() => {
-      if (inflight === run) inflight = null;
-    });
-    return run;
+  const start = (refresh: boolean) => {
+    const from = src;
+    load(entry, async (signal) => fetcher(from, { signal }), refresh);
   };
 
-  const doFetch = async (): Promise<void> => {
-    if (abortController) {
-      abortController.abort();
-    }
-    abortController = new AbortController();
-
-    // Fix 2.3: Capture local reference so concurrent fetches don't interfere
-    // with the abort check after await
-    const controller = abortController;
-
-    const src = getSourceValue();
-    setState(version() > 0 ? 'refreshing' : 'loading');
-    setLoading(true);
-    setError(undefined);
-
-    try {
-      const result = await fetcher(src, { signal: controller.signal });
-      if (!controller.signal.aborted) {
-        setData(() => result);
-        setState('ready');
-      }
-    } catch (e: any) {
-      if (e?.name !== 'AbortError' && !controller.signal.aborted) {
-        setError(e);
-        setState('error');
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-      }
-    }
-  };
-
-  // Auto-fetch when source changes
   createEffect(() => {
-    // Read source to track it for reactivity
-    if (typeof source === 'function' && source.length === 0) {
-      (source as () => S)();
+    const next = typeof source === 'function' ? (source as () => S)() : source;
+    const refresh = version() > 0;
+    const reuse = first && seeded;
+    if (!first && !Object.is(next, src)) {
+      entry = newEntry(entry.base, entry.has);
     }
-    // Read version to track refetches
-    version();
-    fetch();
+    first = false;
+    src = next;
+    const e = entry;
+    e.subs.add(sync);
+    if (reuse) sync();
+    else start(refresh);
     onCleanup(() => {
-      if (abortController) {
-        abortController.abort();
-        abortController = undefined;
-      }
+      e.subs.delete(sync);
+      queueMicrotask(() => {
+        if (!e.subs.size) stop(e);
+      });
     });
   });
 
@@ -107,9 +155,10 @@ export function createResource<T, S = void>(
   // as a plain data property, snapshotting state/loading/error once at creation
   // so they never track reactive updates. defineProperties installs live accessors.
   const resource = function (): T | undefined {
-    if (owner && inflight && notified !== inflight) {
-      notified = inflight;
-      suspenseHook()?.suspend(owner, inflight);
+    const { run } = entry;
+    if (owner && run && notified !== run) {
+      notified = run;
+      suspenseHook()?.suspend(owner, run);
     }
     return data();
   } as ResourceReturn<T>;
@@ -119,14 +168,12 @@ export function createResource<T, S = void>(
     state: { get: () => state() },
   });
 
-  const actions: ResourceActions<T> = {
-    mutate: (fn: (prev: T | undefined) => T) => {
-      setData(fn);
-    },
-    refetch: () => {
-      setVersion(v => v + 1);
-    },
+  const mutate = (fn: Update): void => {
+    entry.base = fn(entry.base);
+    entry.has = true;
+    if (entry.subs.size) emit(entry);
+    else sync();
   };
 
-  return [resource, actions];
+  return [resource, { mutate, refetch: () => setVersion((v) => v + 1) }];
 }
