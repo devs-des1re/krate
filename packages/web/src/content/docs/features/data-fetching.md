@@ -251,6 +251,9 @@ A third argument takes options:
 const [data, actions] = createResource(source, fetcher, {
   initialData: undefined,
   retry: 0,
+  refetchOnFocus: false,
+  refetchOnReconnect: false,
+  refetchInterval: 0,
 });
 ```
 
@@ -278,6 +281,14 @@ createResource(source, fetcher, {
 
 `fetch` does not reject for a 404 or 500 answer. Throw from the fetcher when
 `response.ok` is `false`, or there is nothing to retry.
+
+### Refetch on focus, reconnect or a timer
+
+`refetchOnFocus` loads again when the user comes back to the tab,
+`refetchOnReconnect` when the browser is online again, and `refetchInterval`
+every so many milliseconds. These run in the background: `loading` stays `false`,
+the old data stays on the page and `state` is `refreshing`. They skip a hidden
+tab and a resource that is loading already.
 
 ## Other request-time concerns
 

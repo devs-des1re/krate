@@ -22,6 +22,9 @@ export interface ResourceRetry {
 export interface ResourceOptions<T> {
   initialData?: T;
   retry?: number | ResourceRetry;
+  refetchOnFocus?: boolean;
+  refetchOnReconnect?: boolean;
+  refetchInterval?: number;
 }
 
 type Update = (prev: any) => any;
@@ -33,12 +36,13 @@ interface Entry {
   error: unknown;
   state: ResourceReturn<unknown>['state'];
   run: Promise<void> | null;
+  quiet: boolean;
   abort?: AbortController;
   subs: Set<() => void>;
 }
 
 function newEntry(base: unknown, has: boolean): Entry {
-  return { base, has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', run: null, subs: new Set() };
+  return { base, has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', run: null, quiet: false, subs: new Set() };
 }
 
 function emit(e: Entry): void {
@@ -62,12 +66,15 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function load(e: Entry, fetcher: (signal: AbortSignal) => Promise<unknown>, refresh: boolean): void {
+function load(e: Entry, fetcher: (signal: AbortSignal) => Promise<unknown>, refresh: boolean, quiet: boolean): void {
   stop(e);
   const abort = (e.abort = new AbortController());
   e.state = refresh ? 'refreshing' : 'loading';
-  e.loading = true;
-  e.error = undefined;
+  e.quiet = quiet;
+  if (!quiet) {
+    e.loading = true;
+    e.error = undefined;
+  }
   emit(e);
   const finish = (apply: () => void) => {
     if (abort.signal.aborted) return;
@@ -145,7 +152,7 @@ export function createResource<T, S = void>(
     setState(e.state);
   };
 
-  const start = (refresh: boolean) => {
+  const start = (refresh: boolean, quiet: boolean) => {
     const from = src;
     load(
       entry,
@@ -161,6 +168,7 @@ export function createResource<T, S = void>(
         }
       },
       refresh,
+      quiet,
     );
   };
 
@@ -176,7 +184,7 @@ export function createResource<T, S = void>(
     const e = entry;
     e.subs.add(sync);
     if (reuse) sync();
-    else start(refresh);
+    else start(refresh, false);
     onCleanup(() => {
       e.subs.delete(sync);
       queueMicrotask(() => {
@@ -185,13 +193,31 @@ export function createResource<T, S = void>(
     });
   });
 
+  const { refetchInterval, refetchOnFocus, refetchOnReconnect } = options;
+  if (typeof window !== 'undefined' && (refetchInterval || refetchOnFocus || refetchOnReconnect)) {
+    createEffect(() => {
+      const again = () => {
+        if (!document.hidden && !entry.run) start(true, true);
+      };
+      const timer = refetchInterval ? setInterval(again, refetchInterval) : undefined;
+      const on: [EventTarget, string][] = [];
+      if (refetchOnFocus) on.push([window, 'focus'], [document, 'visibilitychange']);
+      if (refetchOnReconnect) on.push([window, 'online']);
+      for (const [target, type] of on) target.addEventListener(type, again);
+      onCleanup(() => {
+        clearInterval(timer);
+        for (const [target, type] of on) target.removeEventListener(type, again);
+      });
+    });
+  }
+
   // Note: use Object.defineProperties, NOT Object.assign, for these getters.
   // Object.assign evaluates source getters via [[Set]] and copies the *value*
   // as a plain data property, snapshotting state/loading/error once at creation
   // so they never track reactive updates. defineProperties installs live accessors.
   const resource = function (): T | undefined {
-    const { run } = entry;
-    if (owner && run && notified !== run) {
+    const { run, quiet } = entry;
+    if (owner && run && !quiet && notified !== run) {
       notified = run;
       suspenseHook()?.suspend(owner, run);
     }

@@ -468,6 +468,8 @@ The third argument is optional:
 |---|---|
 | `initialData` | Start `ready` with this data instead of loading |
 | `retry` | Attempts after a failure: a number, or `{ count, delay = 1000, maxDelay = 30000, when }`. The wait doubles each time |
+| `refetchOnFocus`, `refetchOnReconnect` | Load again in the background when the tab gets focus or the browser is online again |
+| `refetchInterval` | Load again in the background every so many milliseconds |
 
 See [Data Fetching](/docs/features/data-fetching/#client-side-data-createresource).
 

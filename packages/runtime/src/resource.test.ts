@@ -151,3 +151,31 @@ describe('retry', () => {
     expect(gone).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('background refetch', () => {
+  it('runs on focus, reconnect and a timer without going back to loading', async () => {
+    let n = 0;
+    const { value, dispose } = mount(() =>
+      createResource('a', async () => ++n, { refetchOnFocus: true, refetchOnReconnect: true, refetchInterval: 1000 }),
+    );
+    const [data] = value;
+    await settle();
+    expect(data()).toBe(1);
+    const loading: boolean[] = [];
+    mount(() => createEffect(() => void loading.push(data.loading)));
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(data()).toBe(2);
+    window.dispatchEvent(new Event('online'));
+    await settle();
+    expect(data()).toBe(3);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(data()).toBe(4);
+    expect(loading).toEqual([false]);
+    dispose();
+    window.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(n).toBe(4);
+  });
+});
