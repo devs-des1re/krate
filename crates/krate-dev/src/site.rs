@@ -1993,9 +1993,9 @@ impl Site for DevSite {
     fn page(&self, path: &str) -> Option<(Arc<Page>, Params)> {
         if let Some(key) = self.0.key_for(path)
             && let Some(r) = self.0.ready(&key)
-            && let Some(page) = r.page.clone()
-            && let Some(params) = page.pattern.matches(path)
         {
+            let page = r.page.clone()?;
+            let params = page.pattern.matches(path)?;
             return Some((page, params));
         }
         // Fallback: match any ready request-time template page by pattern
