@@ -51,7 +51,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `OTPField` | One-time-password input | `length`, `value`, `name`, `onValueChange`, `disabled`, `label`, `autoFocus`, `onComplete` |
 | `PasswordToggleField` | Password input with visibility toggle | `placeholder`, `value`, `disabled`, `id`, `name`, `showToggle`, `required`, `autoComplete`, `class`, `className` |
 | `Toggle` / `ToggleGroup` | Toggle button(s) | Toggle: `variant`, `size`, `label`, `id`, `class`, `className`; ToggleGroup: `defaultValue`, `label`, `class`, `className` |
-| `ThemeToggle` | Light, dark or system ([below](#theme-toggle)) | `defaultTheme`, `storageKey`, `label`, `lightLabel`, `darkLabel`, `systemLabel`, `id`, `class`, `className` |
+| `ThemeToggle` | Light, dark or system ([below](#light-and-dark-theme)) | `defaultTheme`, `storageKey`, `label`, `lightLabel`, `darkLabel`, `systemLabel`, `id`, `class`, `className` |
 | `CopyButton` | Copies text and says "Copied" for two seconds | `value`, `label`, `copiedLabel`, `iconOnly`, `variant`, `size`, `disabled`, `onCopy`, `id`, `class`, `className` |
 | `NumberField` | Number input with step buttons and locale formatting | `defaultValue`, `min`, `max`, `step`, `locale`, `format`, `name`, `label`, `placeholder`, `disabled`, `required`, `increaseLabel`, `decreaseLabel`, `onValueChange`, `id`, `class`, `className` |
 | `FileUpload` | File input with drag and drop, previews and checks | `name`, `accept`, `multiple`, `maxSize`, `maxFiles`, `label`, `hint`, `disabled`, `required`, `onFilesChange`, `onReject`, `id`, `class`, `className` |
@@ -209,7 +209,7 @@ async function save() {
 <Button loading={saving()} onClick={save}>Save</Button>
 ```
 
-## Theme toggle
+## Light and dark theme
 
 ```tsx
 import { ThemeToggle } from '@krate/components';
