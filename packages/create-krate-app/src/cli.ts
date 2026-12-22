@@ -1,5 +1,6 @@
 import {
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -9,6 +10,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { ADDON_NAMES, applyAddons, parseAddons, type AddonName } from './addons.js';
+import { ciWorkflow } from './ci.js';
 import { writeEnvFiles } from './env.js';
 import { projectNames } from './names.js';
 import { detectPackageManager, localizeCommands, type PackageManager } from './package-manager.js';
@@ -55,6 +57,7 @@ interface Options {
   template: TemplateName;
   addons: AddonName[];
   tailwind: boolean;
+  ci: boolean;
 }
 
 const HELP = `
@@ -68,6 +71,7 @@ ${c.bold}Options${c.reset}
                           react: React idioms (useState, className); krate: signals (createSignal, class)
   --with <names>          Add-ons, comma separated: auth, drizzle, vitest
   --tailwind              Set up Tailwind CSS with a theme and base styles
+  --ci                    Add a GitHub Actions workflow (typecheck, build, krate check)
   --use-npm               Install dependencies with npm
   --use-pnpm              Install dependencies with pnpm
   --use-yarn              Install dependencies with yarn
@@ -147,6 +151,9 @@ function parseArgs(argv: string[]): Partial<Options> & { positional: string[] } 
         break;
       case '--tailwind':
         opts.tailwind = true;
+        break;
+      case '--ci':
+        opts.ci = true;
         break;
       case '--skip-install':
       case '--no-install':
@@ -264,6 +271,10 @@ async function main(): Promise<void> {
   applyAddons(templatesRoot, targetDir, addons, vars);
   if (parsed.tailwind) applyTailwind(templatesRoot, targetDir);
   writeEnvFiles(targetDir, addons);
+  if (parsed.ci) {
+    mkdirSync(join(targetDir, '.github', 'workflows'), { recursive: true });
+    writeFileSync(join(targetDir, '.github', 'workflows', 'ci.yml'), ciWorkflow(packageManager, { test: addons.includes('vitest') }));
+  }
   for (const file of ['README.md', 'AGENTS.md']) {
     const path = join(targetDir, file);
     writeFileSync(path, localizeCommands(readFileSync(path, 'utf-8'), packageManager));

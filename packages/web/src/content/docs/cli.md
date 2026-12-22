@@ -52,7 +52,7 @@ and delegates to the same release channel as the running core package.
 krate init my-app
 krate create my-app            # alias
 krate init my-app --template krate
-krate init my-app --with auth,drizzle,vitest --tailwind
+krate init my-app --with auth,drizzle,vitest --tailwind --ci
 npx create-krate-app@latest my-app
 ```
 
@@ -61,6 +61,7 @@ npx create-krate-app@latest my-app
 | `-t`, `--template <react\|krate>` | Starter template: `react` (default) uses React idioms and typechecks out of the box; `krate` uses signals and native `class` |
 | `--with <names>` | Add-ons, comma separated or repeated: `auth` (`@krate/auth` with GitHub sign-in and a protected page), `drizzle` (Drizzle with SQLite, a schema, queries and an API route), `vitest` (config, a `test` script and a first test). `auth,drizzle` stores users and sessions in the database |
 | `--tailwind` | Set up Tailwind CSS: theme tokens, base styles, and the starter styles in `@layer components` |
+| `--ci` | Add `.github/workflows/ci.yml`: install, typecheck, test (with `vitest`), build and `krate check` |
 | `--use-npm` / `--use-pnpm` / `--use-yarn` / `--use-bun` | Choose the package manager |
 | `--skip-install` (`--no-install`) | Skip dependency installation |
 | `--no-git` | Do not initialize a git repository |

@@ -26,6 +26,7 @@ create-krate-app [project-directory] [options]
 | `-t`, `--template <name>` | Starter template: `react` (default) or `krate` |
 | `--with <names>` | Add-ons, comma separated: `auth`, `drizzle`, `vitest` |
 | `--tailwind`    | Set up Tailwind CSS with a theme and base styles |
+| `--ci`          | Add a GitHub Actions workflow (typecheck, build, `krate check`) |
 | `--use-npm`     | Install dependencies with npm            |
 | `--use-pnpm`    | Install dependencies with pnpm           |
 | `--use-yarn`    | Install dependencies with yarn           |
