@@ -47,7 +47,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `Input` | Text input | `type`, `value`, `defaultValue` and the native attributes and events of `<input>`: `min`, `max`, `step`, `pattern`, `minLength`, `maxLength`, `required`, `readonly`, `disabled`, `aria-*`, `data-*`, `onInput`, `onChange`, `onBlur`, ... |
 | `Textarea` | Multi-line text input | `value`, `defaultValue`, `rows` and the native attributes and events of `<textarea>`, as on `Input` |
 | `Label` | Form label | `htmlFor`, `disabled`, `required`, `class`, `className`, `id` |
-| `Form` | Form container (`Form.Field`/`Form.Input`/`Form.Textarea`/`Form.Submit`) | `action`, `method`, `class`, `className`, `id` |
+| `Form` | Form container (`Form.ErrorSummary`/`Form.Field`/`Form.Input`/`Form.Textarea`/`Form.Submit`) | `action`, `method`, `class`, `className`, `id` |
 | `OTPField` | One-time-password input | `length`, `value`, `name`, `onValueChange`, `disabled`, `label`, `autoFocus`, `onComplete` |
 | `PasswordToggleField` | Password input with visibility toggle | `placeholder`, `value`, `disabled`, `id`, `name`, `showToggle`, `required`, `autoComplete`, `class`, `className` |
 | `Toggle` / `ToggleGroup` | Toggle button(s) | Toggle: `variant`, `size`, `label`, `id`, `class`, `className`; ToggleGroup: `defaultValue`, `label`, `class`, `className` |
@@ -301,6 +301,23 @@ the same locale, formatted and kept between `min` and `max` when the field loses
 focus. Up and Down change it by `step`, Page Up and Page Down by ten steps. The
 form receives the plain number (`1234.5`), and `onValueChange` a number, or `null`
 when the field is empty.
+
+## Form error summary
+
+`Form.ErrorSummary` lists what is wrong with a form. Each message links to its
+field, and following the link focuses it. `id` is the `id` of the control:
+
+```tsx
+<Form method="post">
+  <Form.ErrorSummary errors={errors()} />
+  <Form.Field label="Email" error={errorFor("email")}>
+    <Form.Input id="email" name="email" />
+  </Form.Field>
+</Form>
+```
+
+`title` changes the heading ("Please fix these fields"). Nothing shows while
+`errors` is empty. Errors that appear later are announced by screen readers.
 
 ## Props every component takes
 

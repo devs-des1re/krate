@@ -153,13 +153,48 @@ export function FormTextarea(props: FormTextareaProps) {
   );
 }
 
+export interface FormError {
+  id: string;
+  message: string;
+}
+
+export interface FormErrorSummaryProps {
+  errors?: FormError[];
+  title?: string;
+  id?: string;
+  class?: string;
+  className?: string;
+}
+
+/** @deprecated Use `Form.ErrorSummary` instead. */
+export function FormErrorSummary(props: FormErrorSummaryProps) {
+  return (
+    <div class="krate-form-errors-region" role="alert">
+      {(props.errors || []).length > 0 ? (
+        <div class={"krate-form-errors" + (props.class ? " " + props.class : "") + (props.className ? " " + props.className : "")} id={props.id}>
+          <p class="krate-form-errors-title">{props.title || "Please fix these fields"}</p>
+          <ul>
+            {(props.errors || []).map((error) => (
+              <li key={error.id}>
+                <a href={"#" + error.id}>{error.message}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export interface Form {
+  ErrorSummary: typeof FormErrorSummary;
   Field: typeof FormField;
   Input: typeof FormInput;
   Textarea: typeof FormTextarea;
   Submit: typeof FormSubmit;
 }
 
+Form.ErrorSummary = FormErrorSummary;
 Form.Field = FormField;
 Form.Input = FormInput;
 Form.Textarea = FormTextarea;

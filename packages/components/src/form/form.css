@@ -33,3 +33,28 @@
   font-size: 0.8rem;
   color: var(--krate-danger-text, #b91c1c);
 }
+
+.krate-form-errors-region:empty {
+  display: none;
+}
+.krate-form-errors {
+  padding: 12px 16px;
+  border: 1px solid var(--krate-danger, #dc2626);
+  border-radius: 8px;
+  color: var(--krate-text, #0a0a0a);
+  font-size: 0.9rem;
+}
+.krate-form-errors-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.krate-form-errors ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.krate-form-errors a {
+  color: var(--krate-danger-text, #b91c1c);
+}
+.krate-form-errors a:hover {
+  color: var(--krate-text, #0a0a0a);
+}
