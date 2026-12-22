@@ -52,6 +52,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `PasswordToggleField` | Password input with visibility toggle | `placeholder`, `value`, `disabled`, `id`, `name`, `showToggle`, `required`, `autoComplete`, `class`, `className` |
 | `Toggle` / `ToggleGroup` | Toggle button(s) | Toggle: `variant`, `size`, `label`, `id`, `class`, `className`; ToggleGroup: `defaultValue`, `label`, `class`, `className` |
 | `ThemeToggle` | Light, dark or system ([below](#theme-toggle)) | `defaultTheme`, `storageKey`, `label`, `lightLabel`, `darkLabel`, `systemLabel`, `id`, `class`, `className` |
+| `CopyButton` | Copies text and says "Copied" for two seconds | `value`, `label`, `copiedLabel`, `iconOnly`, `variant`, `size`, `disabled`, `onCopy`, `id`, `class`, `className` |
 
 ## Overlays & navigation
 
@@ -271,6 +272,12 @@ small inline script and no page JavaScript. Use one per page.
   action={<LinkButton href="/new">Write one</LinkButton>}
 />
 ```
+
+## Copy button
+
+`<CopyButton value="npm install" />` copies `value` and shows "Copied", which
+screen readers announce too. With `iconOnly` the `label` becomes the accessible
+name. It also works on plain `http` pages, where browsers have no clipboard API.
 
 ## Props every component takes
 

@@ -44,6 +44,7 @@
     "./collapsible": "./src/collapsible/collapsible.tsx",
     "./command": "./src/command/command.tsx",
     "./context-menu": "./src/context-menu/context-menu.tsx",
+    "./copy-button": "./src/copy-button/copy-button.tsx",
     "./dialog": "./src/dialog/dialog.tsx",
     "./dropdown-menu": "./src/dropdown-menu/dropdown-menu.tsx",
     "./empty-state": "./src/empty-state/empty-state.tsx",
