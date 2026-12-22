@@ -467,6 +467,7 @@ The third argument is optional:
 | Option | Meaning |
 |---|---|
 | `initialData` | Start `ready` with this data instead of loading |
+| `retry` | Attempts after a failure: a number, or `{ count, delay = 1000, maxDelay = 30000, when }`. The wait doubles each time |
 
 See [Data Fetching](/docs/features/data-fetching/#client-side-data-createresource).
 

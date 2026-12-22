@@ -12,8 +12,16 @@ export interface ResourceActions<T> {
   refetch: () => void;
 }
 
+export interface ResourceRetry {
+  count: number;
+  delay?: number;
+  maxDelay?: number;
+  when?: (error: unknown) => boolean;
+}
+
 export interface ResourceOptions<T> {
   initialData?: T;
+  retry?: number | ResourceRetry;
 }
 
 type Update = (prev: any) => any;
@@ -40,6 +48,18 @@ function emit(e: Entry): void {
 function stop(e: Entry): void {
   e.abort?.abort();
   e.run = null;
+}
+
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal.addEventListener('abort', done);
+  });
 }
 
 function load(e: Entry, fetcher: (signal: AbortSignal) => Promise<unknown>, refresh: boolean): void {
@@ -103,6 +123,7 @@ export function createResource<T, S = void>(
   options: ResourceOptions<T> = {},
 ): [ResourceReturn<T>, ResourceActions<T>] {
   const { initialData } = options;
+  const retry: ResourceRetry = typeof options.retry === 'object' ? options.retry : { count: options.retry || 0 };
   const seeded = initialData !== undefined;
   const [data, setData] = createSignal<T | undefined>(initialData);
   const [loading, setLoading] = createSignal(!seeded);
@@ -126,7 +147,21 @@ export function createResource<T, S = void>(
 
   const start = (refresh: boolean) => {
     const from = src;
-    load(entry, async (signal) => fetcher(from, { signal }), refresh);
+    load(
+      entry,
+      async (signal) => {
+        for (let n = 0; ; n++) {
+          try {
+            return await fetcher(from, { signal });
+          } catch (err: any) {
+            if (n >= retry.count || err?.name === 'AbortError' || (retry.when && !retry.when(err))) throw err;
+            await wait(Math.min((retry.delay ?? 1000) * 2 ** n, retry.maxDelay ?? 30000), signal);
+            if (signal.aborted) throw err;
+          }
+        }
+      },
+      refresh,
+    );
   };
 
   createEffect(() => {

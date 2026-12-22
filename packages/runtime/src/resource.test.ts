@@ -116,3 +116,38 @@ describe('initialData', () => {
     expect(user()).toBe('user-2');
   });
 });
+
+describe('retry', () => {
+  it('backs off and gives up after the count', async () => {
+    const fetcher = vi.fn(async (): Promise<string> => {
+      throw new Error('down');
+    });
+    const { value } = mount(() => createResource('a', fetcher, { retry: { count: 2, delay: 100 } }));
+    await settle();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(199);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(value[0].loading).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(value[0].state).toBe('error');
+  });
+
+  it('stops when `when` says no, and when the owner goes away', async () => {
+    const no = vi.fn(async (): Promise<string> => {
+      throw new Error('404');
+    });
+    mount(() => createResource('a', no, { retry: { count: 5, delay: 10, when: () => false } }));
+    const gone = vi.fn(async (): Promise<string> => {
+      throw new Error('down');
+    });
+    const { dispose } = mount(() => createResource('b', gone, { retry: { count: 5, delay: 10 } }));
+    await settle();
+    dispose();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(no).toHaveBeenCalledTimes(1);
+    expect(gone).toHaveBeenCalledTimes(1);
+  });
+});

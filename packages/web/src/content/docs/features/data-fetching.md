@@ -250,6 +250,7 @@ A third argument takes options:
 ```typescript
 const [data, actions] = createResource(source, fetcher, {
   initialData: undefined,
+  retry: 0,
 });
 ```
 
@@ -262,6 +263,21 @@ is only sent when the source changes or you call `refetch()`:
 ```tsx
 const [posts, { refetch }] = createResource("/api/posts", getJson, { initialData: props.posts });
 ```
+
+### Retry
+
+`retry: 3` tries a failed request up to three more times and waits 1, 2, then 4
+seconds in between. `loading` stays `true` until the last attempt fails. Use an
+object to change the wait or to give up early:
+
+```typescript
+createResource(source, fetcher, {
+  retry: { count: 3, delay: 500, maxDelay: 5000, when: (error) => error.status >= 500 },
+});
+```
+
+`fetch` does not reject for a 404 or 500 answer. Throw from the fetcher when
+`response.ok` is `false`, or there is nothing to retry.
 
 ## Other request-time concerns
 
