@@ -62,6 +62,8 @@ npx create-krate-app@latest my-app
 | `--skip-install` (`--no-install`) | Skip dependency installation |
 | `--no-git` | Do not initialize a git repository |
 
+The scaffolder needs Node.js 20 or later and says so before it creates anything.
+
 For a documentation site, use `create-krate-docs` instead.
 
 ## `krate build`
