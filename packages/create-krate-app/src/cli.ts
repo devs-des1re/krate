@@ -14,6 +14,7 @@ import { projectNames } from './names.js';
 import { detectPackageManager, localizeCommands, type PackageManager } from './package-manager.js';
 import { ask } from './prompt.js';
 import { commandSpec } from './spawn.js';
+import { applyTailwind } from './tailwind.js';
 import {
   copyScaffold,
   DEFAULT_TEMPLATE,
@@ -53,6 +54,7 @@ interface Options {
   git: boolean;
   template: TemplateName;
   addons: AddonName[];
+  tailwind: boolean;
 }
 
 const HELP = `
@@ -65,6 +67,7 @@ ${c.bold}Options${c.reset}
   -t, --template <name>   Starter template: react (default) or krate
                           react: React idioms (useState, className); krate: signals (createSignal, class)
   --with <names>          Add-ons, comma separated: auth, drizzle, vitest
+  --tailwind              Set up Tailwind CSS with a theme and base styles
   --use-npm               Install dependencies with npm
   --use-pnpm              Install dependencies with pnpm
   --use-yarn              Install dependencies with yarn
@@ -141,6 +144,9 @@ function parseArgs(argv: string[]): Partial<Options> & { positional: string[] } 
         break;
       case '--with':
         opts.addons = [...(opts.addons ?? []), ...addonValue(argv[++i])];
+        break;
+      case '--tailwind':
+        opts.tailwind = true;
         break;
       case '--skip-install':
       case '--no-install':
@@ -256,6 +262,7 @@ async function main(): Promise<void> {
   const addons = ADDON_NAMES.filter((name) => parsed.addons?.includes(name));
   copyScaffold(templatesRoot, template, targetDir, vars);
   applyAddons(templatesRoot, targetDir, addons, vars);
+  if (parsed.tailwind) applyTailwind(templatesRoot, targetDir);
   writeEnvFiles(targetDir, addons);
   for (const file of ['README.md', 'AGENTS.md']) {
     const path = join(targetDir, file);

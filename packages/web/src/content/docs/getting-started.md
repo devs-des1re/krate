@@ -47,7 +47,8 @@ without the prompt:
   Krate compiles them without shipping React.
 - `krate` writes the native API: `createSignal` and `class`.
 
-Add `--with auth,drizzle,vitest` for sign-in, a database or tests; see
+Add `--with auth,drizzle,vitest` for sign-in, a database or tests, and
+`--tailwind` for Tailwind CSS; see
 [`krate init`](/docs/cli/#krate-init).
 
 Both run on the same compiler and can be mixed in one project. The dev server
