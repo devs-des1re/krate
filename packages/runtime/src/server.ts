@@ -1435,9 +1435,46 @@ export function Image(props: { src?: string; alt?: string; width?: number; heigh
   return raw(`<img ${out.join(" ")} />`);
 }
 
-// Icon - renders an empty span placeholder (Go compiler handles SVG fetching at build time).
-export function Icon(_props: { name?: string; [key: string]: any }): JSXNode {
-  return raw("<span></span>");
+type IconAsset = [attributes: Record<string, string>, inner: string];
+
+const iconAssets = new Map<string, IconAsset | null>();
+const missingIcons = new Set<string>();
+
+/**
+ * Icons the build resolved and sanitized for the modules of a server bundle;
+ * null for a name it could not fetch.
+ */
+export function registerIcons(icons: Record<string, IconAsset | null>): void {
+  for (const name of Object.keys(icons)) {
+    if (icons[name] || !iconAssets.has(name)) iconAssets.set(name, icons[name]);
+  }
+}
+
+/**
+ * Icon - writes the SVG the build registered for the name. A name the build
+ * could not see in the source leaves an empty span.
+ */
+export function Icon(props: { name?: string; [key: string]: any }): JSXNode {
+  const name = String(props.name ?? "");
+  const asset = iconAssets.get(name);
+  if (!asset) {
+    if (name && missingIcons.size < 100 && !missingIcons.has(name)) {
+      missingIcons.add(name);
+      const why = asset === null
+        ? "could not be fetched during the build: check the name and access to api.iconify.design, then build again"
+        : 'is not in the build: write the name as a string in an <Icon>, or in an "icon" prop or property';
+      console.warn(`[krate] <Icon name=${JSON.stringify(name)}> ${why}`);
+    }
+    return raw("<span></span>");
+  }
+  const attrs: Record<string, unknown> = { ...asset[0] };
+  for (const key of Object.keys(props)) {
+    if (key === "name" || key === "children") continue;
+    if (key === "size") attrs.width = attrs.height = props.size;
+    else attrs[attributeName(key) || key] = props[key];
+  }
+  const out = Object.keys(attrs).map((key) => setAttr(key, attrs[key])).join("");
+  return raw(`<svg${out}>${asset[1]}</svg>`);
 }
 
 // SyntaxHighlight - renders a <pre><code> block. The Go compiler highlights code it knows at build

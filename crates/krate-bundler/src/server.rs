@@ -323,6 +323,7 @@ pub(crate) fn server_request(cfg: &AppConfig, compiler: &Arc<ClientCompiler>) ->
     }
     req.transform = Some(Arc::new(crate::client::ServerTransform {
         compiler: compiler.clone(),
+        hooks: cfg.hooks.clone(),
     }));
     req
 }

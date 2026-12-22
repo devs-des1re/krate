@@ -52,6 +52,7 @@ pub mod scene3d;
 mod scope_names;
 mod scope_parts;
 pub mod server;
+mod server_icons;
 pub mod server_islands;
 mod show_if;
 mod signals;

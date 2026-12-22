@@ -1802,6 +1802,66 @@ fn unexposed_env_reads_warn() {
     assert!(read(&root, "dist/env/index.html").contains("<p>Site</p>"));
 }
 
+/// Icons of an async page, which Node renders: named by the tag, picked by
+/// a condition and passed to a component. An `<Icon>` whose SVG cannot be
+/// found fails the build, as on a static page.
+#[test]
+fn an_async_page_renders_its_icons() {
+    if !runtime_built() || !krate_bundler::node_eval::available() {
+        require_e2e();
+        return;
+    }
+    let root = project("async-icons");
+    link_runtime(&root);
+    for (name, r) in [("own", 1), ("other", 2), ("passed", 3), ("listed", 4)] {
+        write(
+            &root,
+            &format!("icons/{name}.svg"),
+            &format!("<svg><circle r=\"{r}\"/></svg>"),
+        );
+    }
+    write(
+        &root,
+        "src/row.tsx",
+        "export function Row(props) { return <li><Icon name={props.icon} size={20} class=\"row\" /></li>; }\n",
+    );
+    write(
+        &root,
+        "src/pages/icons.tsx",
+        r#"import { Row } from '../row';
+export const dynamic = 'force-static';
+const items = [{ icon: 'listed' }];
+export default async function P() {
+  const on = await Promise.resolve(false);
+  return <ul><Icon name={on ? 'own' : 'other'} /><Row icon="passed" />{items.map((i) => <Row key={i.icon} icon={i.icon} />)}</ul>;
+}
+"#,
+    );
+    builder(&root)
+        .build(&BuildOptions::default())
+        .unwrap_or_else(|f| panic!("{:#?}", f.diagnostics));
+    let html = read(&root, "dist/icons/index.html");
+    for r in [2, 3, 4] {
+        assert!(html.contains(&format!("<circle r=\"{r}\"")), "{r}: {html}");
+    }
+    assert!(!html.contains("<circle r=\"1\""), "{html}");
+    assert_eq!(html.matches("class=\"row\"").count(), 2, "{html}");
+    write(
+        &root,
+        "src/pages/icons.tsx",
+        "export const dynamic = 'force-static';\nexport default async function P() {\n  return <p><Icon name=\"missing\" /></p>;\n}\n",
+    );
+    let failed = builder(&root)
+        .build(&BuildOptions::default())
+        .expect_err("a missing icon fails the build");
+    let d = failed
+        .diagnostics
+        .iter()
+        .find(|d| d.code.as_str() == "KR8840")
+        .unwrap_or_else(|| panic!("{:#?}", failed.diagnostics));
+    assert_eq!(d.line, 3, "{d:#?}");
+}
+
 /// generateStaticParams and generateMetadata that the embedded engine
 /// cannot run (they call fetch) run on Node, as Go falls back to Node.
 #[test]

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { useActionState } from './react-server';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { installRenderStore, withCacheScope, type CacheScope } from './cache-scope';
-import { clientBoundary, jsx, lazy, renderToString, renderToStringAsync, Script, Style } from './server';
+import { clientBoundary, Icon, jsx, lazy, renderToString, renderToStringAsync, registerIcons, Script, Style } from './server';
 import { takeHead } from './head-tags';
 
 describe('renderToString', () => {
@@ -49,6 +49,29 @@ describe('Script and Style built-ins', () => {
       '<script id="ld" type="application/ld+json">{"a":"<b>"}</script>',
     );
     expect(renderToString(jsx(Style, { children: 'a > b { color: red }' }))).toBe('<style>a > b { color: red }</style>');
+  });
+});
+
+describe('Icon', () => {
+  it('renders a registered icon with the props of the tag', () => {
+    registerIcons({ 'lucide:x': [{ viewBox: '0 0 24 24', width: '1em', height: '1em', 'stroke-width': '2' }, '<path d="M1 1"/>'] });
+    expect(renderToString(jsx(Icon, { name: 'lucide:x' }))).toBe(
+      '<svg viewBox="0 0 24 24" width="1em" height="1em" stroke-width="2"><path d="M1 1"/></svg>',
+    );
+    expect(renderToString(jsx(Icon, { name: 'lucide:x', size: 20, strokeWidth: 1, className: 'a"b', 'aria-hidden': 'true' }))).toBe(
+      '<svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1" class="a&quot;b" aria-hidden="true"><path d="M1 1"/></svg>',
+    );
+  });
+
+  it('warns once about a name the build did not see', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(renderToString(jsx(Icon, { name: 'lucide:unknown' }))).toBe('<span></span>');
+    renderToString(jsx(Icon, { name: 'lucide:unknown' }));
+    expect(warn).toHaveBeenCalledTimes(1);
+    registerIcons({ 'lucide:offline': null });
+    expect(renderToString(jsx(Icon, { name: 'lucide:offline' }))).toBe('<span></span>');
+    expect(warn.mock.calls[1][0]).toContain('could not be fetched');
+    warn.mockRestore();
   });
 });
 

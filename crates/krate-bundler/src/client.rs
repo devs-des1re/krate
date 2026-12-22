@@ -2167,10 +2167,39 @@ impl StyleTransform {
 /// globals (`<Head>` without an import), as the static render sees them.
 pub struct ServerTransform {
     pub compiler: Arc<ClientCompiler>,
+    /// Where the icons of `<Icon>` come from.
+    pub(crate) hooks: Option<Arc<dyn crate::app::PageHooks>>,
 }
 
 impl SourceTransform for ServerTransform {
     fn transform(&self, path: &str, source: &str) -> Option<Result<String, Vec<Diagnostic>>> {
+        let out = self.module(path, source);
+        let Some(hooks) = &self.hooks else {
+            return out;
+        };
+        if matches!(out, Some(Err(_)))
+            || !krate_ir::modules::is_source_path(path)
+            || is_foreign_package(&self.compiler.tiers, path)
+        {
+            return out;
+        }
+        let strict = !in_node_modules(path);
+        match crate::server_icons::registration(path, source, hooks.as_ref(), strict) {
+            Ok(Some(icons)) => {
+                let code = match out {
+                    Some(Ok(code)) => code,
+                    _ => source.to_owned(),
+                };
+                Some(Ok(icons + &code))
+            }
+            Ok(None) => out,
+            Err(errors) => Some(Err(errors)),
+        }
+    }
+}
+
+impl ServerTransform {
+    fn module(&self, path: &str, source: &str) -> Option<Result<String, Vec<Diagnostic>>> {
         // Inline server actions seal what they capture (the island's
         // client rewrite then no longer applies: the text changed).
         let sealed =

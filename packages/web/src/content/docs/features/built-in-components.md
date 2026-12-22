@@ -193,6 +193,12 @@ Inline CSS is captured into `<head>`.
 - An icon that is not in `icons/` and cannot be fetched fails the build with
   [KR8840](/docs/reference/diagnostics/) and the file and line of the `<Icon>`.
   Nothing about the failure is written into the page.
+- On a page rendered by Node (an async page, or one rendered per request) the
+  build puts the icons it finds in the source into the server bundle: a string,
+  or a choice between strings, in `<Icon name>`, in an `icon` prop
+  (`<Row icon="lucide:x" />`) or in an `icon` property (`{ icon: "lucide:x" }`).
+  A name that only exists at request time, such as one read from a database,
+  renders an empty `<span>` and a warning in the server log.
 
 ## `<Image>`
 
