@@ -1,0 +1,100 @@
+.krate-file-upload {
+  color: var(--krate-text, #0a0a0a);
+  font-size: 0.9rem;
+}
+.krate-file-upload-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border: 1px dashed var(--krate-border-strong, #d4d4d4);
+  border-radius: 8px;
+  background: var(--krate-bg-subtle, #fafafa);
+  text-align: center;
+  cursor: pointer;
+}
+.krate-file-upload-zone:hover,
+.krate-file-upload-zone[data-over] {
+  border-color: var(--krate-primary, #c2410c);
+  background: var(--krate-surface, #f5f5f5);
+}
+.krate-file-upload-zone:has(:focus-visible) {
+  outline: 2px solid var(--krate-focus-ring, #c2410c);
+  outline-offset: 2px;
+}
+.krate-file-upload-zone[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.krate-file-upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.krate-file-upload-label {
+  font-weight: 500;
+}
+.krate-file-upload-hint,
+.krate-file-upload-size {
+  color: var(--krate-text-muted, #737373);
+  font-size: 0.8rem;
+}
+.krate-file-upload-errors p {
+  margin: 8px 0 0;
+  color: var(--krate-danger-text, #b91c1c);
+  font-size: 0.85rem;
+}
+.krate-file-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.krate-file-upload-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--krate-border, #e5e5e5);
+  border-radius: 6px;
+}
+.krate-file-upload-preview {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--krate-surface, #f5f5f5);
+  object-fit: cover;
+}
+.krate-file-upload-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.krate-file-upload-size {
+  flex: none;
+}
+.krate-file-upload-remove {
+  flex: none;
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--krate-text-muted, #737373);
+  cursor: pointer;
+}
+.krate-file-upload-remove:hover {
+  background: var(--krate-surface-hover, #e5e5e5);
+  color: var(--krate-text, #0a0a0a);
+}

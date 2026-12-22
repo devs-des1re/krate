@@ -54,6 +54,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `ThemeToggle` | Light, dark or system ([below](#theme-toggle)) | `defaultTheme`, `storageKey`, `label`, `lightLabel`, `darkLabel`, `systemLabel`, `id`, `class`, `className` |
 | `CopyButton` | Copies text and says "Copied" for two seconds | `value`, `label`, `copiedLabel`, `iconOnly`, `variant`, `size`, `disabled`, `onCopy`, `id`, `class`, `className` |
 | `NumberField` | Number input with step buttons and locale formatting | `defaultValue`, `min`, `max`, `step`, `locale`, `format`, `name`, `label`, `placeholder`, `disabled`, `required`, `increaseLabel`, `decreaseLabel`, `onValueChange`, `id`, `class`, `className` |
+| `FileUpload` | File input with drag and drop, previews and checks | `name`, `accept`, `multiple`, `maxSize`, `maxFiles`, `label`, `hint`, `disabled`, `required`, `onFilesChange`, `onReject`, `id`, `class`, `className` |
 
 ## Overlays & navigation
 
@@ -353,6 +354,30 @@ Put it in the layout so Ctrl+K (Cmd+K on a Mac) works on every page. `hotkey`
 changes the letter, and `hotkey={false}` turns the shortcut off. `triggerLabel`
 adds a button that opens it; without one there is only the shortcut, which touch
 screens do not have. The search starts empty each time.
+
+## File upload
+
+```tsx
+<form method="post" encType="multipart/form-data">
+  <FileUpload
+    name="photos"
+    accept="image/*,.pdf"
+    multiple
+    maxSize={5 * 1024 * 1024}
+    maxFiles={10}
+    hint="Images or PDF, up to 5 MB"
+  />
+  <button>Upload</button>
+</form>
+```
+
+Files are chosen with the browser's dialog or dropped on the box. Images show a
+preview, and every file can be removed. With `multiple`, choosing again adds to
+the list; without it, the new file replaces the old one. A file with the wrong
+type or size is left out and the reason is shown (`onReject` receives it too).
+The files are in a normal file input, so the form submits them as usual. To send
+them yourself, use `onFilesChange`. These checks help the visitor; check type and
+size on the server as well.
 
 ## Props every component takes
 

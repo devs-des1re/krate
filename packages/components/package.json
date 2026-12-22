@@ -50,6 +50,7 @@
     "./dropdown-menu": "./src/dropdown-menu/dropdown-menu.tsx",
     "./empty-state": "./src/empty-state/empty-state.tsx",
     "./file-tree": "./src/file-tree/file-tree.tsx",
+    "./file-upload": "./src/file-upload/file-upload.tsx",
     "./form": "./src/form/form.tsx",
     "./hover-card": "./src/hover-card/hover-card.tsx",
     "./input": "./src/input/input.tsx",
