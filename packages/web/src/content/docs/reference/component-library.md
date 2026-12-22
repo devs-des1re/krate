@@ -84,6 +84,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `ScrollArea` | Styled scroll container | `orientation`, `maxHeight`, `label`, `class`, `className`, `id` |
 | `VisuallyHidden` | Accessible hidden content | `class`, `className`, `id` |
 | `Toolbar` | Toolbar of controls | `label`, `class`, `className` |
+| `EmptyState` | What a list shows when it has nothing: icon, title, text and an action | `icon`, `title`, `description`, `action`, `id`, `class`, `className` |
 
 ## Zero-JS compound components
 
@@ -259,6 +260,17 @@ content and stays at the bottom.
 JavaScript, pass `active` to the link of the current page. Set
 `--krate-sidebar-width` to change the width (default 256px). The sidebar uses a
 small inline script and no page JavaScript. Use one per page.
+
+## Empty state
+
+```tsx
+<EmptyState
+  icon="lucide:inbox"
+  title="No messages"
+  description="New messages show up here."
+  action={<LinkButton href="/new">Write one</LinkButton>}
+/>
+```
 
 ## Props every component takes
 
