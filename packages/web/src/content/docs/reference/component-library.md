@@ -63,6 +63,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `AlertDialog` | Confirmation dialog | `label`, `defaultValue`, `defaultOpen`, `open`, `onOpenChange`, `id`, `class`, `className` |
 | `Popover` | Floating popover | `label`, `defaultValue`, `defaultOpen`, `open`, `onOpenChange`, `id`, `class`, `className` |
 | `Sheet` | Edge-anchored dialog/drawer (`Sheet.Trigger`/`Sheet.Content`/`Sheet.Close`/`Sheet.Title`/`Sheet.Description`) | `label`, `defaultValue`, `defaultOpen`, `open`, `onOpenChange`, `id`, `class`, `className` |
+| `Sidebar` | App sidebar that collapses and becomes a drawer on phones ([below](#app-sidebar)) | `brand`, `profile`, `label`, `defaultCollapsed`, `storageKey`, `menuLabel`, `closeLabel`, `collapseLabel`, `id`, `class`, `className` |
 | `Command` | Filterable command list / palette | `items`, `placeholder`, `emptyText`, `label`, `class`, `id`, `onSelect` |
 | `HoverCard` | Card revealed on hover | `id`, `class`, `className` |
 | `DropdownMenu` | Menu triggered by a button | `label`, `defaultValue`, `defaultOpen`, `open`, `onOpenChange`, `id`, `class`, `className` |
@@ -218,6 +219,46 @@ respond to `data-theme`; use `[data-theme='dark']` for your own.
 Put the toggle in the layout. If it is only on one page, such as settings, put
 `<ThemeScript />` with the same props in the layout, so every page starts in the
 chosen theme.
+
+## App sidebar
+
+```tsx
+import { Sidebar } from '@krate/components';
+
+export default function AppLayout({ children }) {
+  return (
+    <Sidebar.Layout>
+      <Sidebar
+        brand="Acme"
+        profile={
+          <Sidebar.Profile name="Sam Lee" detail="sam@example.com">
+            <a href="/settings" aria-label="Settings"><Icon name="lucide:settings" /></a>
+          </Sidebar.Profile>
+        }
+      >
+        <Sidebar.Link href="/" icon="lucide:house" label="Home" />
+        <Sidebar.Link href="/inbox" icon="lucide:inbox" label="Inbox">12</Sidebar.Link>
+        <Sidebar.Group label="Team">
+          <Sidebar.Link href="/people" icon="lucide:users" label="People" />
+        </Sidebar.Group>
+      </Sidebar>
+      <main>{children}</main>
+    </Sidebar.Layout>
+  );
+}
+```
+
+The button in the header collapses it to icons. The choice is kept in
+`localStorage` and applied before the first paint. Give every link an `icon`, or
+its label stays visible in the narrow bar. Below 768px the header becomes a top bar with a menu
+button, and the navigation opens as a modal drawer: focus stays inside, and
+Escape, a click outside or following a link closes it. `profile` takes any
+content and stays at the bottom.
+
+`<Link>` marks the current page on pages that ship the router. On pages without
+JavaScript, pass `active` to the link of the current page. Set
+`--krate-sidebar-width` to change the width (default 256px). The sidebar uses a
+small inline script and no page JavaScript. Use one per page.
 
 ## Props every component takes
 
