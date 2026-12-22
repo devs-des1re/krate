@@ -100,6 +100,15 @@ export const A = (p: R.Attributes & { className?: string }) => <div {...p} />;
 export const B = (p: R.Attributes & { className?: string }) => <svg {...p}><path d="M0 0" /></svg>;
 `;
 
+// @krate/components is source: an app checks its context providers and a
+// list of its components with the app's own JSX types.
+const componentsApp = `
+interface Ctx<T> { Provider: (props: { value: T; children?: any }) => Node }
+declare const Choice: Ctx<string>;
+function Row(props: { children?: any }) { return <li>{props.children}</li>; }
+export const A = () => <Choice.Provider value="a"><ul>{[1, 2].map((n) => <Row key={n}>{n}</Row>)}</ul></Choice.Provider>;
+`;
+
 const popoverApp = `
 export const A = () => <div popover="hint">x</div>;
 `;
@@ -148,6 +157,11 @@ describe('@krate/runtime/react-types', () => {
 
   it('accepts a widened React Key spread onto intrinsic elements (jsx: preserve)', () => {
     expect(check(keyApp, { mode: 'preserve', react: true, bridge: true })).toEqual([]);
+  });
+
+  it('accepts context providers and keyed components (jsx: preserve)', () => {
+    expect(check(componentsApp, { mode: 'preserve', react: true, bridge: true })).toEqual([]);
+    expect(check(componentsApp, { mode: 'preserve', react: false, bridge: false })).toEqual([]);
   });
 
   it('accepts popover="hint"', () => {
