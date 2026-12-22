@@ -22,7 +22,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `CardGrid` | Responsive grid of cards | `class`, `className`, `id` |
 | `LinkCard` | Card that renders as a link | `title`, `href`, `icon`, `class`, `className`, `id` |
 | `LinkButton` | Button that renders as a link | `href`, `variant`, `size`, `icon`, `iconPosition`, `class`, `className`, `id` |
-| `Button` | `<button>` with variants, sizes, and `asChild` | `variant`, `size`, `type`, `disabled`, `asChild`, `class`, `onClick` |
+| `Button` | `<button>` with variants, sizes, a loading state and `asChild` | `variant`, `size`, `type`, `disabled`, `loading`, `asChild`, `class`, `onClick` |
 | `Badge` | Small status/label pill (variants + sizes) | `variant`, `size`, `class`, `className`, `id` |
 | `Code` | Code block with highlighting that follows light and dark, also for text that changes at run time ([guide](/docs/guides/code-highlighting/)) | `lang`, `title`, `showCopy`, `highlight` |
 | `Aside` | Callout / aside box | `type`, `title`, `icon`, `class`, `className` |
@@ -181,6 +181,24 @@ backdrop is clicked. Set `--krate-backdrop` to change the colour.
 `aria-describedby` and sets `aria-invalid` when there is an error; give two fields
 with the same label different `id`s. `Card` renders its title as a heading (`h3`;
 `titleAs` changes the level), and `ScrollArea` is a named region.
+
+## Loading buttons
+
+`loading` puts a spinner in the button, sets `aria-busy` and ignores clicks, so a
+double click sends one request. The button keeps its focus, and a loading submit
+button does not submit the form:
+
+```tsx
+const [saving, setSaving] = createSignal(false);
+
+async function save() {
+  setSaving(true);
+  await postJson("/api/profile", profile());
+  setSaving(false);
+}
+
+<Button loading={saving()} onClick={save}>Save</Button>
+```
 
 ## Props every component takes
 

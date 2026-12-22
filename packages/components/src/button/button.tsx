@@ -7,6 +7,7 @@ export interface ButtonProps {
   size?: 'sm' | 'md' | 'lg' | 'icon';
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
+  loading?: boolean;
   asChild?: boolean;
   class?: string;
   onClick?: (e: MouseEvent) => void;
@@ -24,13 +25,25 @@ export function Button(props: ButtonProps) {
     return <Slot class={className}>{props.children}</Slot>;
   }
 
+  function guard(e: MouseEvent) {
+    if (props.loading) {
+      e.preventDefault();
+      e.stopPropagation();
+    } else if (props.onClick) {
+      props.onClick(e);
+    }
+  }
+
   return (
     <button
       class={className}
       type={type}
       disabled={props.disabled}
-      onClick={props.onClick}
+      aria-busy={props.loading ? "true" : undefined}
+      aria-disabled={props.loading ? "true" : undefined}
+      onClick={props.loading === undefined ? props.onClick : guard}
     >
+      {props.loading ? <span class="krate-button-spinner" aria-hidden="true" /> : null}
       {props.children}
     </button>
   );
