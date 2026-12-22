@@ -63,6 +63,8 @@ npx create-krate-app@latest my-app
 | `--no-git` | Do not initialize a git repository |
 
 The scaffolder needs Node.js 20 or later and says so before it creates anything.
+The commands in the generated `README.md` and `AGENTS.md` use the package manager
+you chose.
 
 For a documentation site, use `create-krate-docs` instead.
 

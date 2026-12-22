@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { escapeDisplayName } from './escape.js';
 import { projectNames } from './names.js';
+import { detectPackageManager, localizeCommands, type PackageManager } from './package-manager.js';
 import { ask } from './prompt.js';
 import { commandSpec } from './spawn.js';
 import { krateRange } from './version.js';
@@ -35,8 +36,6 @@ const c = {
   yellow: '\x1B[33m',
   cyan: '\x1B[36m',
 };
-
-type PackageManager = 'npm' | 'pnpm' | 'yarn' | 'bun';
 
 interface Options {
   packageManager: PackageManager;
@@ -72,14 +71,6 @@ function version(): void {
 function fail(message: string): never {
   process.stderr.write(`${c.red}Error:${c.reset} ${message}\n`);
   process.exit(1);
-}
-
-function detectPackageManager(): PackageManager {
-  const userAgent = process.env.npm_config_user_agent ?? '';
-  if (userAgent.startsWith('pnpm')) return 'pnpm';
-  if (userAgent.startsWith('yarn')) return 'yarn';
-  if (userAgent.startsWith('bun')) return 'bun';
-  return 'npm';
 }
 
 function parseArgs(argv: string[]): Partial<Options> & { positional: string[] } {
@@ -219,7 +210,7 @@ async function main(): Promise<void> {
   }
 
   const packageManager: PackageManager =
-    parsed.packageManager ?? detectPackageManager();
+    parsed.packageManager ?? detectPackageManager(process.env.npm_config_user_agent ?? '');
   const skipInstall = parsed.skipInstall ?? false;
   const git = parsed.git ?? true;
 
@@ -246,13 +237,17 @@ async function main(): Promise<void> {
     __PROJECT_DISPLAY_NAME__: names.display,
     __KRATE_VERSION__: krateRange(pkg.version),
   });
+  for (const file of ['README.md', 'AGENTS.md']) {
+    const path = join(targetDir, file);
+    writeFileSync(path, localizeCommands(readFileSync(path, 'utf-8'), packageManager));
+  }
 
   const installed = !skipInstall;
   if (installed) installDependencies(packageManager, targetDir);
   if (git) initGit(targetDir);
 
   const cdDir = projectName === '.' ? basename(targetDir) : projectName;
-  const run = packageManager === 'npm' ? 'npm run' : `${packageManager} run`;
+  const run = `${packageManager} run`;
 
   process.stdout.write(`\n${c.bold}${c.green}Success!${c.reset} Created ${cdDir}\n\n`);
   process.stdout.write(`${c.bold}Next steps:${c.reset}\n`);

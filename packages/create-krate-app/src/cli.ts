@@ -9,6 +9,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { projectNames } from './names.js';
+import { detectPackageManager, localizeCommands, type PackageManager } from './package-manager.js';
 import { ask } from './prompt.js';
 import { commandSpec } from './spawn.js';
 import {
@@ -42,8 +43,6 @@ const c = {
   cyan: '\x1B[36m',
   magenta: '\x1B[35m',
 };
-
-type PackageManager = 'npm' | 'pnpm' | 'yarn' | 'bun';
 
 interface Options {
   projectName: string;
@@ -83,14 +82,6 @@ function version(): void {
 function fail(message: string): never {
   process.stderr.write(`${c.red}Error:${c.reset} ${message}\n`);
   process.exit(1);
-}
-
-function detectPackageManager(): PackageManager {
-  const userAgent = process.env.npm_config_user_agent ?? '';
-  if (userAgent.startsWith('pnpm')) return 'pnpm';
-  if (userAgent.startsWith('yarn')) return 'yarn';
-  if (userAgent.startsWith('bun')) return 'bun';
-  return 'npm';
 }
 
 function templateValue(flag: string, value: string | undefined): TemplateName {
@@ -213,7 +204,7 @@ async function main(): Promise<void> {
   }
 
   const packageManager: PackageManager =
-    parsed.packageManager ?? detectPackageManager();
+    parsed.packageManager ?? detectPackageManager(process.env.npm_config_user_agent ?? '');
   const skipInstall = parsed.skipInstall ?? false;
   const git = parsed.git ?? true;
 
@@ -243,6 +234,10 @@ async function main(): Promise<void> {
     __PROJECT_DISPLAY_NAME__: names.display,
     __KRATE_VERSION__: krateRange(pkg.version),
   });
+  for (const file of ['README.md', 'AGENTS.md']) {
+    const path = join(targetDir, file);
+    writeFileSync(path, localizeCommands(readFileSync(path, 'utf-8'), packageManager));
+  }
   writeFileSync(join(targetDir, '.mcp.json'), mcpConfig(process.platform));
 
   const installed = !skipInstall;
@@ -250,7 +245,7 @@ async function main(): Promise<void> {
   if (git) initGit(targetDir);
 
   const cdDir = projectName === '.' ? basename(targetDir) : projectName;
-  const run = packageManager === 'npm' ? 'npm run' : `${packageManager} run`;
+  const run = `${packageManager} run`;
 
   process.stdout.write(`\n${c.bold}${c.green}Success!${c.reset} Created ${cdDir}\n\n`);
   process.stdout.write(`${c.bold}Next steps:${c.reset}\n`);
