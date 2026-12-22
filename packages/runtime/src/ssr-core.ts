@@ -589,6 +589,7 @@ export function createSSRCore(opts: SSRCoreOptions): SSRCore {
     }
     return {
       url: req.url || req.route,
+      route: req.route,
       method: req.method || "GET",
       headers: h,
       cookies: parseCookieHeader(h.get("cookie")),

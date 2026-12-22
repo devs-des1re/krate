@@ -11,6 +11,7 @@
 /** The request a server component is rendering for. */
 export interface RequestContext {
   url: string;
+  route?: string;
   method: string;
   headers: Headers;
   /** Request cookies parsed from the Cookie header. */

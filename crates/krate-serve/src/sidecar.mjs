@@ -277,6 +277,7 @@ function requestContext(body) {
   }
   return {
     url: urlPath,
+    route: body.route,
     method: body.method || 'GET',
     headers,
     cookies: parseCookies(headers.get('cookie')),

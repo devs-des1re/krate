@@ -264,6 +264,8 @@ async fn dynamic_routes_head_not_found_and_redirect() {
         return;
     }
     let s = Running::start(fixture()).await;
+    let hooks = get(&s.url("/params/7/"), &[]).await;
+    assert!(hooks.text().contains("<h1>7 at /params/7</h1>"), "{}", hooks.text());
     let r = get(&s.url("/posts/7/"), &[]).await;
     assert_eq!(r.status, StatusCode::OK, "{}", r.text());
     let t = r.text();

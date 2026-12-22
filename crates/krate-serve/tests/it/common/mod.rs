@@ -125,6 +125,17 @@ export default async function Isr() {
     );
     write(
         root,
+        "src/pages/params/[id].tsx",
+        r#"import { useParams, usePathname } from '@krate/runtime';
+export const dynamic = 'force-dynamic';
+export default function Params() {
+  const { id } = useParams();
+  return <h1>{id} at {usePathname()}</h1>;
+}
+"#,
+    );
+    write(
+        root,
         "src/pages/posts/[id].tsx",
         r#"import { Head } from '@krate/runtime';
 import { notFound, redirect } from '@krate/runtime/server';

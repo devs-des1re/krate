@@ -54,7 +54,8 @@ export function useSearchParams(): URLSearchParams {
 
 /** The dynamic route params of the request; catch-all params are arrays. */
 export function useParams<T extends Record<string, ParamValue> = Record<string, ParamValue>>(): T {
-  const { route, params } = requestPath();
+  const { route: urlRoute, params } = requestPath();
+  const route = getRequestContext()?.route || urlRoute;
   const out: Record<string, ParamValue> = {};
   for (const seg of route.split('/').filter(Boolean)) {
     const m = /^\[(\[)?(\.\.\.)?([^\]]+)\]?\]$/.exec(seg);
