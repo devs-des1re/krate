@@ -3,6 +3,7 @@ export default function About() {
     <section class="hero">
       <Head>
         <title>About - __PROJECT_DISPLAY_NAME__</title>
+        <meta name="description" content="About __PROJECT_DISPLAY_NAME__." />
       </Head>
       <h1 class="hero-title">About</h1>
       <p class="hero-subtitle">

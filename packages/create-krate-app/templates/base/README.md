@@ -26,6 +26,8 @@ Open [http://localhost:3000](http://localhost:3000) to see your app.
 | `npm run dev`    | Start the dev server with hot reload            |
 | `npm run build`  | Build a production bundle into `dist/`          |
 | `npm run serve`  | Build and serve the production output           |
+| `npm run typecheck` | Generate types and run TypeScript           |
+| `npm run check`  | Build and run the a11y, SEO and size checks     |
 
 ## Project structure
 

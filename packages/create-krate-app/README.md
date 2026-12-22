@@ -53,7 +53,7 @@ A ready-to-run Krate project:
 
 - `krate.config.ts` - Krate configuration
 - `tsconfig.json` - extends `@krate/tsconfig`, with `@/*` path aliases
-- `package.json` - `dev`, `build`, `serve` and `typecheck` scripts, with
+- `package.json` - `dev`, `build`, `serve`, `typecheck` and `check` scripts, with
   `@krate/core`, `@krate/runtime`, `@krate/components`, `@krate/ts-plugin` and `@krate/tsconfig`
   (plus `@types/react` in the `react` template)
 - `src/pages/` - file-based routes (`index.tsx`, `about.tsx`), a `_layout.tsx`

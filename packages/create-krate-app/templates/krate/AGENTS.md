@@ -15,6 +15,7 @@ npm install      # install deps (@krate/core CLI + @krate/runtime + @krate/compo
 npm run dev      # dev server with hot reload (native file watching, no polling)
 npm run build    # production build into dist/
 npm run serve    # build and serve the production output
+npm run check    # build, then run the a11y, SEO and size checks
 ```
 
 The `krate` CLI is the Go binary from `@krate/core`; `npm run dev` starts a

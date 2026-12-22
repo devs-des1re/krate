@@ -59,6 +59,8 @@ scripts run it:
 npm run dev       # dev server with hot reload (krate dev)
 npm run build     # production build -> dist/ (krate build)
 npm run serve     # serve the production build (krate serve)
+npm run typecheck # generate types and run TypeScript (krate typecheck)
+npm run check     # accessibility, SEO and size checks (krate check)
 ```
 
 To use `krate` directly from the shell, install it globally with
