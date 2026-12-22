@@ -55,6 +55,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `CopyButton` | Copies text and says "Copied" for two seconds | `value`, `label`, `copiedLabel`, `iconOnly`, `variant`, `size`, `disabled`, `onCopy`, `id`, `class`, `className` |
 | `NumberField` | Number input with step buttons and locale formatting | `defaultValue`, `min`, `max`, `step`, `locale`, `format`, `name`, `label`, `placeholder`, `disabled`, `required`, `increaseLabel`, `decreaseLabel`, `onValueChange`, `id`, `class`, `className` |
 | `FileUpload` | File input with drag and drop, previews and checks | `name`, `accept`, `multiple`, `maxSize`, `maxFiles`, `label`, `hint`, `disabled`, `required`, `onFilesChange`, `onReject`, `id`, `class`, `className` |
+| `MultiSelect` | Searchable select for several values, shown as removable tags | `options`, `defaultValue`, `name`, `label`, `placeholder`, `emptyText`, `max`, `disabled`, `onValueChange`, `id`, `class`, `className` |
 
 ## Overlays & navigation
 
@@ -378,6 +379,24 @@ type or size is left out and the reason is shown (`onReject` receives it too).
 The files are in a normal file input, so the form submits them as usual. To send
 them yourself, use `onFilesChange`. These checks help the visitor; check type and
 size on the server as well.
+
+## Multi-select
+
+```tsx
+<MultiSelect
+  label="Languages"
+  name="languages"
+  options={[{ value: "ts", label: "TypeScript" }, { value: "go", label: "Go" }]}
+  defaultValue={["ts"]}
+  max={3}
+  onValueChange={(values) => setLanguages(values)}
+/>
+```
+
+Typing filters the list, Up and Down move through it, Enter adds or removes the
+option, Escape closes it and Backspace in the empty field removes the last tag.
+The form receives `name` once per value, so read it with
+`formData.getAll("languages")`.
 
 ## Props every component takes
 

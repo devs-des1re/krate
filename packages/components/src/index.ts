@@ -58,6 +58,7 @@ export * from './copy-button/copy-button';
 export * from './number-field/number-field';
 export * from './command-dialog/command-dialog';
 export * from './file-upload/file-upload';
+export * from './multi-select/multi-select';
 export * from './overlay/overlay';
 export * from './overlay/overlay-bridge';
 export * from './toast/toast-api';

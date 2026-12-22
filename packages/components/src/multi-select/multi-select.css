@@ -1,0 +1,114 @@
+.krate-multi-select {
+  position: relative;
+  color: var(--krate-text, #0a0a0a);
+  font-size: 0.9rem;
+}
+.krate-multi-select-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--krate-border, #e5e5e5);
+  border-radius: 6px;
+  background: var(--krate-surface, #f5f5f5);
+  cursor: text;
+}
+.krate-multi-select-box:focus-within {
+  outline: 2px solid var(--krate-focus-ring, #c2410c);
+  outline-offset: 2px;
+}
+.krate-multi-select-box[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.krate-multi-select-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding-inline-start: 8px;
+  border: 1px solid var(--krate-border, #e5e5e5);
+  border-radius: 4px;
+  background: var(--krate-card-bg, #ffffff);
+  font-size: 0.85rem;
+}
+.krate-multi-select-tag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.krate-multi-select-tag button {
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--krate-text-muted, #737373);
+  cursor: pointer;
+}
+.krate-multi-select-tag button:hover {
+  background: var(--krate-surface-hover, #e5e5e5);
+  color: var(--krate-text, #0a0a0a);
+}
+.krate-multi-select-input {
+  flex: 1;
+  min-width: 80px;
+  padding: 4px 8px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.krate-multi-select-input::placeholder {
+  color: var(--krate-text-muted, #737373);
+}
+.krate-multi-select-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.krate-multi-select-list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 1000;
+  max-height: 260px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--krate-border, #e5e5e5);
+  border-radius: 8px;
+  background: var(--krate-card-bg, #ffffff);
+  box-shadow: var(--krate-shadow-md, 0 10px 24px -8px rgba(23, 23, 23, 0.12));
+}
+.krate-multi-select-list[hidden] {
+  display: none;
+}
+.krate-multi-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.krate-multi-select-option svg {
+  visibility: hidden;
+}
+.krate-multi-select-option[aria-selected='true'] svg {
+  visibility: visible;
+}
+.krate-multi-select-option[data-active] {
+  background: var(--krate-surface-hover, #e5e5e5);
+}
+.krate-multi-select-option[aria-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.krate-multi-select-empty {
+  padding: 8px;
+  color: var(--krate-text-muted, #737373);
+}
