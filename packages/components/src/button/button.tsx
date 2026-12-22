@@ -10,6 +10,7 @@ export interface ButtonProps {
   loading?: boolean;
   asChild?: boolean;
   class?: string;
+  'aria-label'?: string;
   onClick?: (e: MouseEvent) => void;
 }
 
@@ -39,6 +40,7 @@ export function Button(props: ButtonProps) {
       class={className}
       type={type}
       disabled={props.disabled}
+      aria-label={props['aria-label']}
       aria-busy={props.loading ? "true" : undefined}
       aria-disabled={props.loading ? "true" : undefined}
       onClick={props.loading === undefined ? props.onClick : guard}

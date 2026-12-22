@@ -22,7 +22,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `CardGrid` | Responsive grid of cards | `class`, `className`, `id` |
 | `LinkCard` | Card that renders as a link | `title`, `href`, `icon`, `class`, `className`, `id` |
 | `LinkButton` | Button that renders as a link | `href`, `variant`, `size`, `icon`, `iconPosition`, `class`, `className`, `id` |
-| `Button` | `<button>` with variants, sizes, a loading state and `asChild` | `variant`, `size`, `type`, `disabled`, `loading`, `asChild`, `class`, `onClick` |
+| `Button` | `<button>` with variants, sizes, a loading state and `asChild` | `variant`, `size`, `type`, `disabled`, `loading`, `asChild`, `class`, `aria-label`, `onClick` |
 | `Badge` | Small status/label pill (variants + sizes) | `variant`, `size`, `class`, `className`, `id` |
 | `Code` | Code block with highlighting that follows light and dark, also for text that changes at run time ([guide](/docs/guides/code-highlighting/)) | `lang`, `title`, `showCopy`, `highlight` |
 | `Aside` | Callout / aside box | `type`, `title`, `icon`, `class`, `className` |

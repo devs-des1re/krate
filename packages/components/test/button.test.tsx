@@ -27,4 +27,10 @@ describe('Button', () => {
     expect(el.hasAttribute('aria-busy')).toBe(false);
     expect(el.querySelector('.krate-button-spinner')).toBeNull();
   });
+
+  it('takes an accessible name', () => {
+    const named = Button({ size: 'icon', 'aria-label': 'Close' }) as HTMLElement;
+    expect(named.getAttribute('aria-label')).toBe('Close');
+    expect((Button({ children: 'Save' }) as HTMLElement).hasAttribute('aria-label')).toBe(false);
+  });
 });
