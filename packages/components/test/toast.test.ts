@@ -95,4 +95,28 @@ describe('toast', () => {
     saving.update('late');
     expect(visible()).toEqual([]);
   });
+
+  it('turns one toast from loading into the result', async () => {
+    let finish!: (n: number) => void;
+    const work = new Promise<number>((resolve) => (finish = resolve));
+    const result = toast.promise(work, { loading: 'Saving', success: (n) => `Saved ${n}`, error: 'Failed' });
+    const el = document.querySelector<HTMLElement>('.krate-toast')!;
+    expect(el.querySelector('.krate-toast-spinner')).not.toBeNull();
+    vi.advanceTimersByTime(60000);
+    expect(visible()).toEqual(['Saving']);
+    finish(3);
+    expect(await result).toBe(3);
+    expect(visible()).toEqual(['Saved 3']);
+    expect(document.querySelector('.krate-toast')).toBe(el);
+    expect(el.dataset.variant).toBe('success');
+    vi.advanceTimersByTime(5000);
+    expect(visible()).toEqual([]);
+  });
+
+  it('shows the error and still rejects for the caller', async () => {
+    const work = () => Promise.reject(new Error('offline'));
+    await expect(toast.promise(work, { loading: 'Saving', success: 'Saved', error: (e) => (e as Error).message })).rejects.toThrow('offline');
+    expect(visible()).toEqual(['offline']);
+    expect(document.querySelector('.krate-toast')!.getAttribute('role')).toBe('alert');
+  });
 });

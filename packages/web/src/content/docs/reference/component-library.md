@@ -250,11 +250,10 @@ import { toast } from '@krate/components';
 toast({ title: 'Saved', description: 'Your changes were saved.', variant: 'success' });
 ```
 
-Options: `title`, `description`, `variant` (`default`, `success`, `destructive`),
-`duration` in milliseconds (default 5000; `0` keeps it until closed), `action`
-and `id`.
-`toast()` is client-only; calling it during server rendering throws. It needs no `<Toast>` or other host on the page: it
-creates its own region and ships the toast styles itself, so importing `toast`
+Options: `title`, `description`, `variant` (`default`, `success`, `destructive`,
+`loading`), `duration` in milliseconds (default 5000; `0` keeps it until closed),
+`action` and `id`. `toast()` is client-only; calling it during server rendering
+throws. It needs no `<Toast>` or other host on the page: it creates its own region and ships the toast styles itself, so importing `toast`
 is enough.
 
 The time stops while the pointer is over the toasts or one of them has the focus.
@@ -278,6 +277,19 @@ toast({
   title: "Message deleted",
   duration: 8000,
   action: { label: "Undo", onClick: () => restore(message) },
+});
+```
+
+`toast.promise` shows one toast that goes from loading to the result. It takes a
+promise or a function that returns one, and returns the promise, so you can still
+await it. `success` and `error` are a message, options, or a function of the
+result:
+
+```tsx
+toast.promise(() => saveProfile(form), {
+  loading: "Saving",
+  success: (user) => `Saved ${user.name}`,
+  error: (err) => ({ title: "Could not save", description: err.message }),
 });
 ```
 

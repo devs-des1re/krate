@@ -3,7 +3,7 @@ import './toast.css';
 export interface ToastOptions {
   title?: string;
   description?: string;
-  variant?: 'default' | 'success' | 'destructive';
+  variant?: 'default' | 'success' | 'destructive' | 'loading';
   /** Milliseconds before the toast dismisses itself; 0 keeps it until closed. Default 5000. */
   duration?: number;
   id?: string;
@@ -13,6 +13,12 @@ export interface ToastOptions {
 export interface ToastAction {
   label: string;
   onClick: (e: MouseEvent) => void;
+}
+
+export interface ToastPromiseOptions<T> {
+  loading: ToastOptions | string;
+  success: ToastOptions | string | ((value: T) => ToastOptions | string);
+  error: ToastOptions | string | ((error: unknown) => ToastOptions | string);
 }
 
 export interface ToastHandle {
@@ -102,13 +108,15 @@ function show(id: string, options: ToastOptions): void {
   clearTimeout(item.timer);
   item.timer = undefined;
   item.options = options;
-  item.left = options.duration === undefined ? 5000 : options.duration;
+  const loading = options.variant === 'loading';
+  item.left = options.duration === undefined ? (loading ? 0 : 5000) : options.duration;
 
   const { el } = item;
   const focused = el.contains(document.activeElement);
   el.setAttribute('data-variant', options.variant || 'default');
   el.setAttribute('role', options.variant === 'destructive' ? 'alert' : 'status');
   el.textContent = '';
+  if (loading) part(el, 'span', 'spinner', '').setAttribute('aria-hidden', 'true');
   const body = part(el, 'div', 'body', '');
   if (options.title) part(body, 'div', 'title', options.title);
   if (options.description) part(body, 'div', 'description', options.description);
@@ -163,4 +171,20 @@ toast.dismiss = (id?: string): void => {
 toast.limit = (count: number): void => {
   limit = Math.max(1, count);
   refresh();
+};
+
+toast.promise = <T>(work: Promise<T> | (() => Promise<T>), messages: ToastPromiseOptions<T>): Promise<T> => {
+  const promise = typeof work === 'function' ? work() : work;
+  const { id } = toast({ variant: 'loading', ...normalize(messages.loading) });
+  promise.then(
+    (value) => {
+      const { success } = messages;
+      toast({ variant: 'success', ...normalize(typeof success === 'function' ? success(value) : success), id });
+    },
+    (err) => {
+      const { error } = messages;
+      toast({ variant: 'destructive', ...normalize(typeof error === 'function' ? error(err) : error), id });
+    },
+  );
+  return promise;
 };

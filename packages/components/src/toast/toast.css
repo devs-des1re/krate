@@ -21,6 +21,27 @@
   border-color: var(--krate-success, #22c55e);
 }
 .krate-toast-body { flex: 1; }
+.krate-toast-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  box-sizing: border-box;
+  border: 2px solid var(--krate-text-muted, #737373);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: krate-toast-spin 0.8s linear infinite;
+}
+@keyframes krate-toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .krate-toast-spinner {
+    animation-duration: 3s;
+  }
+}
 .krate-toast-title {
   font-size: 0.9rem;
   font-weight: 600;
