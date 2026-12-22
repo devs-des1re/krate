@@ -5,6 +5,33 @@ detailed changelog. This file records the release train at a glance: each releas
 lists what breaks first, then what is new, fixed and security-relevant. Upgrading
 from 0.4? Read [Upgrading](https://krate.js.org/docs/guides/upgrading/#from-04-to-05).
 
+## Unreleased
+
+### Added
+
+- `@krate/tsconfig` and `@krate/eslint-plugin`: shared TypeScript settings, and rules for common signal mistakes.
+- `create-krate-app` takes `--with auth,drizzle,vitest`, `--tailwind` and `--ci`, checks the Node version first,
+  writes the README for your package manager, and adds a `check` script and `.env.example`.
+- Components: `ThemeToggle`, `Sidebar`, `EmptyState`, `CopyButton`, `NumberField`, `CommandDialog`, `FileUpload`,
+  `MultiSelect`, `VirtualList` and `confirm()`. `Button` has `loading` and `aria-label`, toasts have actions,
+  updates and `toast.promise`, `Textarea` grows and counts, and `Form.ErrorSummary` links to invalid fields.
+- `createResource` takes initial data and a shared key, retries, refetches on focus, reconnect or a timer, and undoes
+  optimistic updates that fail. `mockRouter` tests components that use the router.
+- A Playwright fixture in `@krate/core` that builds, serves and stops the app.
+- Docs pages are also published as Markdown, with a Copy page button. `docs({ markdown: false })` turns it off.
+- `<Icon>` renders on async pages and pages rendered per request.
+- A guide to moving a Vite app, and recipes for CRUD, search, file uploads and a dashboard.
+
+### Fixed
+
+- `useParams` returns the route params on pages rendered per request and in the browser.
+- A more specific prerendered page beats a server-rendered catch-all route.
+- Async pages can import components of an installed `@krate/components` that use a sibling component or a built-in tag.
+- `useActionState` forms on pages rendered per request post without JavaScript.
+- Apps with React types accept Krate context providers and a `key` on components.
+- Async pages no longer warn about environment reads in modules that only run on the server.
+- A hash link moves focus to its target.
+
 ## 0.6.0 (2026-12-15)
 
 ### Deprecated
