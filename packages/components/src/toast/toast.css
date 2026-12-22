@@ -11,6 +11,9 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   color: var(--krate-text, #0a0a0a);
 }
+.krate-toast[hidden] {
+  display: none;
+}
 .krate-toast[data-variant='destructive'] {
   border-color: var(--krate-danger, #ef4444);
 }

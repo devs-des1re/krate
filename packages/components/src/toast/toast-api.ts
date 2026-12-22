@@ -6,26 +6,117 @@ export interface ToastOptions {
   variant?: 'default' | 'success' | 'destructive';
   /** Milliseconds before the toast dismisses itself; 0 keeps it until closed. Default 5000. */
   duration?: number;
+  id?: string;
 }
 
 export interface ToastHandle {
   id: string;
   dismiss: () => void;
+  update: (options: ToastOptions | string) => void;
 }
 
+interface Item {
+  el: HTMLElement;
+  options: ToastOptions;
+  left: number;
+  started: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+const items = new Map<string, Item>();
+let region: HTMLElement | undefined;
+let hovered = false;
+let limit = 3;
 let seq = 0;
 
 function viewport(): HTMLElement {
-  let vp = document.querySelector<HTMLElement>('.krate-toaster');
-  if (!vp) {
-    vp = document.createElement('div');
-    vp.className = 'krate-toaster';
-    vp.setAttribute('role', 'region');
-    vp.setAttribute('aria-label', 'Notifications');
-    vp.setAttribute('aria-live', 'polite');
-    document.body.appendChild(vp);
+  if (!region) {
+    region = document.createElement('div');
+    region.className = 'krate-toaster';
+    region.setAttribute('role', 'region');
+    region.setAttribute('aria-label', 'Notifications');
+    region.setAttribute('aria-live', 'polite');
+    const hover = (e: Event) => {
+      hovered = e.type === 'pointerenter';
+      refresh();
+    };
+    region.addEventListener('pointerenter', hover);
+    region.addEventListener('pointerleave', hover);
+    region.addEventListener('focusin', refresh);
+    region.addEventListener('focusout', () => queueMicrotask(refresh));
   }
-  return vp;
+  if (!region.isConnected) document.body.appendChild(region);
+  return region;
+}
+
+function refresh(): void {
+  if (!items.size) hovered = false;
+  const paused = hovered || !!region?.contains(document.activeElement);
+  let older = items.size - limit;
+  for (const [id, item] of items) {
+    item.el.hidden = older-- > 0;
+    const run = !paused && !item.el.hidden && item.left > 0;
+    if (run && !item.timer) {
+      item.started = Date.now();
+      item.timer = setTimeout(dismiss, item.left, id);
+    } else if (!run && item.timer) {
+      clearTimeout(item.timer);
+      item.timer = undefined;
+      item.left = Math.max(1, item.left - (Date.now() - item.started));
+    }
+  }
+}
+
+function dismiss(id: string): void {
+  const item = items.get(id);
+  if (!item) return;
+  clearTimeout(item.timer);
+  items.delete(id);
+  item.el.remove();
+  refresh();
+}
+
+function part(parent: HTMLElement, tag: string, name: string, text: string): HTMLElement {
+  const el = document.createElement(tag);
+  el.className = 'krate-toast-' + name;
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+function show(id: string, options: ToastOptions): void {
+  let item = items.get(id);
+  if (!item) {
+    const el = document.createElement('div');
+    el.className = 'krate-toast';
+    el.id = id;
+    item = { el, options, left: 0, started: 0 };
+    items.set(id, item);
+  }
+  clearTimeout(item.timer);
+  item.timer = undefined;
+  item.options = options;
+  item.left = options.duration === undefined ? 5000 : options.duration;
+
+  const { el } = item;
+  const focused = el.contains(document.activeElement);
+  el.setAttribute('data-variant', options.variant || 'default');
+  el.setAttribute('role', options.variant === 'destructive' ? 'alert' : 'status');
+  el.textContent = '';
+  const body = part(el, 'div', 'body', '');
+  if (options.title) part(body, 'div', 'title', options.title);
+  if (options.description) part(body, 'div', 'description', options.description);
+  const close = part(el, 'button', 'close', '\u00D7') as HTMLButtonElement;
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Close');
+  close.addEventListener('click', () => dismiss(id));
+  if (!el.isConnected) viewport().appendChild(el);
+  if (focused) close.focus();
+  refresh();
+}
+
+function normalize(options: ToastOptions | string): ToastOptions {
+  return typeof options === 'string' ? { title: options } : options;
 }
 
 /**
@@ -37,42 +128,24 @@ export function toast(options: ToastOptions | string): ToastHandle {
   if (typeof document === 'undefined') {
     throw new Error('toast() is client-only: call it from an event handler or onMount, not during server rendering');
   }
-  const opts: ToastOptions = typeof options === 'string' ? { title: options } : options;
-  const id = 'krate-toast-' + ++seq;
-  const el = document.createElement('div');
-  el.className = 'krate-toast';
-  el.id = id;
-  el.setAttribute('data-variant', opts.variant || 'default');
-  el.setAttribute('role', opts.variant === 'destructive' ? 'alert' : 'status');
-  const body = document.createElement('div');
-  body.className = 'krate-toast-body';
-  if (opts.title) {
-    const t = document.createElement('div');
-    t.className = 'krate-toast-title';
-    t.textContent = opts.title;
-    body.appendChild(t);
-  }
-  if (opts.description) {
-    const d = document.createElement('div');
-    d.className = 'krate-toast-description';
-    d.textContent = opts.description;
-    body.appendChild(d);
-  }
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'krate-toast-close';
-  close.setAttribute('aria-label', 'Close');
-  close.textContent = '×';
-  el.appendChild(body);
-  el.appendChild(close);
-  viewport().appendChild(el);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const dismiss = () => {
-    if (timer) clearTimeout(timer);
-    el.remove();
+  const opts = normalize(options);
+  const id = opts.id || 'krate-toast-' + ++seq;
+  show(id, opts);
+  return {
+    id,
+    dismiss: () => dismiss(id),
+    update: (next) => {
+      const item = items.get(id);
+      if (item) show(id, { ...item.options, ...normalize(next) });
+    },
   };
-  close.addEventListener('click', dismiss);
-  const duration = opts.duration === undefined ? 5000 : opts.duration;
-  if (duration > 0) timer = setTimeout(dismiss, duration);
-  return { id, dismiss };
 }
+
+toast.dismiss = (id?: string): void => {
+  for (const key of id === undefined ? Array.from(items.keys()) : [id]) dismiss(key);
+};
+
+toast.limit = (count: number): void => {
+  limit = Math.max(1, count);
+  refresh();
+};

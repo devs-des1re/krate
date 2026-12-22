@@ -251,11 +251,25 @@ toast({ title: 'Saved', description: 'Your changes were saved.', variant: 'succe
 ```
 
 Options: `title`, `description`, `variant` (`default`, `success`, `destructive`),
-and `duration` in milliseconds (default 5000; `0` keeps it until closed).
-`toast()` returns `{ id, dismiss }` and is client-only; calling it during
-server rendering throws. It needs no `<Toast>` or other host on the page: it
+`duration` in milliseconds (default 5000; `0` keeps it until closed), and `id`.
+`toast()` is client-only; calling it during server rendering throws. It needs no `<Toast>` or other host on the page: it
 creates its own region and ships the toast styles itself, so importing `toast`
 is enough.
+
+The time stops while the pointer is over the toasts or one of them has the focus.
+At most three are visible. Older ones wait, with their time stopped, and come
+back when there is room. `toast.limit(5)` changes the number.
+
+`toast()` returns `{ id, dismiss, update }`. `update` changes the toast in place
+and restarts its time. Calling `toast()` with the `id` of a visible toast
+replaces that toast instead of adding one:
+
+```tsx
+const upload = toast({ title: "Uploading", duration: 0 });
+upload.update({ title: "Uploaded", variant: "success", duration: 5000 });
+```
+
+`toast.dismiss(id)` closes one toast and `toast.dismiss()` closes all of them.
 
 ## Not yet included
 
