@@ -51,6 +51,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `OTPField` | One-time-password input | `length`, `value`, `name`, `onValueChange`, `disabled`, `label`, `autoFocus`, `onComplete` |
 | `PasswordToggleField` | Password input with visibility toggle | `placeholder`, `value`, `disabled`, `id`, `name`, `showToggle`, `required`, `autoComplete`, `class`, `className` |
 | `Toggle` / `ToggleGroup` | Toggle button(s) | Toggle: `variant`, `size`, `label`, `id`, `class`, `className`; ToggleGroup: `defaultValue`, `label`, `class`, `className` |
+| `ThemeToggle` | Light, dark or system ([below](#theme-toggle)) | `defaultTheme`, `storageKey`, `label`, `lightLabel`, `darkLabel`, `systemLabel`, `id`, `class`, `className` |
 
 ## Overlays & navigation
 
@@ -199,6 +200,24 @@ async function save() {
 
 <Button loading={saving()} onClick={save}>Save</Button>
 ```
+
+## Theme toggle
+
+```tsx
+import { ThemeToggle } from '@krate/components';
+
+<ThemeToggle defaultTheme="system" />
+```
+
+It adds a small inline script to the page's `<head>` that sets `data-theme` on
+`<html>` to `light` or `dark` before the first paint, so there is no flash, and
+keeps the choice in `localStorage` under `storageKey` (default `theme`). Other
+tabs follow. The component ships no page JavaScript. The tokens of this library
+respond to `data-theme`; use `[data-theme='dark']` for your own.
+
+Put the toggle in the layout. If it is only on one page, such as settings, put
+`<ThemeScript />` with the same props in the layout, so every page starts in the
+chosen theme.
 
 ## Props every component takes
 

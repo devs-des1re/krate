@@ -46,6 +46,7 @@ export * from './select/select';
 export * from './separator/separator';
 export * from './slider/slider';
 export * from './switch/switch';
+export * from './theme-toggle/theme-toggle';
 export * from './toast/toast';
 export * from './toggle/toggle';
 export * from './toggle-group/toggle-group';
