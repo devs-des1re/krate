@@ -23,6 +23,7 @@ export * from './aside/aside';
 export * from './visually-hidden/visually-hidden';
 export * from './accordion/accordion';
 export * from './alert-dialog/alert-dialog';
+export * from './alert-dialog/confirm';
 export * from './aspect-ratio/aspect-ratio';
 export * from './avatar/avatar';
 export * from './checkbox/checkbox';

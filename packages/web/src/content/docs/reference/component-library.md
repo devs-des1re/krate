@@ -238,6 +238,31 @@ From any client code, `openOverlay('#id', value?)`, `closeOverlay('#id')`,
 `onOverlayChange('#id', cb)` drive an overlay that has an `id` (or any element
 inside it). They return `false` when the target is not an overlay.
 
+### Confirm
+
+`confirm()` asks a question in a dialog styled like `AlertDialog` and resolves to
+`true` or `false`:
+
+```tsx
+import { confirm } from '@krate/components';
+
+async function remove() {
+  if (await confirm("Delete this project?")) await deleteProject();
+}
+
+await confirm({
+  title: "Delete this project?",
+  description: "This cannot be undone.",
+  confirmText: "Delete",
+  cancelText: "Keep it",
+  variant: "destructive",
+});
+```
+
+Escape, a click outside and the cancel button resolve to `false`. Focus stays in
+the dialog and goes back afterwards; with `variant: "destructive"` it starts on
+the cancel button. Like `toast()`, it is client-only and needs nothing on the page.
+
 ### Toasts
 
 `<Toast>` renders a toast in the page. For notifications from event handlers,
