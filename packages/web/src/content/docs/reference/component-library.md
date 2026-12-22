@@ -53,6 +53,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `Toggle` / `ToggleGroup` | Toggle button(s) | Toggle: `variant`, `size`, `label`, `id`, `class`, `className`; ToggleGroup: `defaultValue`, `label`, `class`, `className` |
 | `ThemeToggle` | Light, dark or system ([below](#theme-toggle)) | `defaultTheme`, `storageKey`, `label`, `lightLabel`, `darkLabel`, `systemLabel`, `id`, `class`, `className` |
 | `CopyButton` | Copies text and says "Copied" for two seconds | `value`, `label`, `copiedLabel`, `iconOnly`, `variant`, `size`, `disabled`, `onCopy`, `id`, `class`, `className` |
+| `NumberField` | Number input with step buttons and locale formatting | `defaultValue`, `min`, `max`, `step`, `locale`, `format`, `name`, `label`, `placeholder`, `disabled`, `required`, `increaseLabel`, `decreaseLabel`, `onValueChange`, `id`, `class`, `className` |
 
 ## Overlays & navigation
 
@@ -278,6 +279,28 @@ small inline script and no page JavaScript. Use one per page.
 `<CopyButton value="npm install" />` copies `value` and shows "Copied", which
 screen readers announce too. With `iconOnly` the `label` becomes the accessible
 name. It also works on plain `http` pages, where browsers have no clipboard API.
+
+## Number field
+
+```tsx
+<NumberField
+  label="Price"
+  name="price"
+  defaultValue={1234.5}
+  min={0}
+  step={0.5}
+  locale="de-DE"
+  format={{ style: "currency", currency: "EUR" }}
+  onValueChange={(value) => setPrice(value)}
+/>
+```
+
+`format` takes the options of `Intl.NumberFormat`. `locale` defaults to `en-US`
+rather than the visitor's, so the HTML and the browser agree. The text is read in
+the same locale, formatted and kept between `min` and `max` when the field loses
+focus. Up and Down change it by `step`, Page Up and Page Down by ten steps. The
+form receives the plain number (`1234.5`), and `onValueChange` a number, or `null`
+when the field is empty.
 
 ## Props every component takes
 

@@ -55,6 +55,7 @@ export * from './toolbar/toolbar';
 export * from './tooltip/tooltip';
 export * from './empty-state/empty-state';
 export * from './copy-button/copy-button';
+export * from './number-field/number-field';
 export * from './overlay/overlay';
 export * from './overlay/overlay-bridge';
 export * from './toast/toast-api';
