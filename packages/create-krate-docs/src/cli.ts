@@ -127,7 +127,7 @@ const SKIP_DIRS = new Set(['node_modules', 'dist', '.krate']);
 const TEXT_EXT = new Set([
   '', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.md', '.mdx',
   '.css', '.html', '.htm', '.svg', '.txt', '.yml', '.yaml', '.toml', '.xml',
-  '.map', '.webmanifest', '.go', '.mod', '.sum',
+  '.map', '.webmanifest', '.example', '.go', '.mod', '.sum',
 ]);
 
 function walkDir(dir: string): string[] {
@@ -153,7 +153,7 @@ function copyTemplate(
     const rel = relative(templateDir, src);
     // npm renames `.gitignore` to `.npmignore` when packing, so templates ship
     // a dotless `gitignore` file and we restore the leading dot here.
-    const destRel = basename(rel) === 'gitignore' ? join(dirname(rel), '.gitignore') : rel;
+    const destRel = ['gitignore', 'env.example'].includes(basename(rel)) ? join(dirname(rel), `.${basename(rel)}`) : rel;
     const dest = join(destDir, destRel);
     mkdirSync(dirname(dest), { recursive: true });
     if (!TEXT_EXT.has(extname(src).toLowerCase())) {

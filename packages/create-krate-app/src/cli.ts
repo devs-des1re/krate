@@ -8,6 +8,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { writeEnvFiles } from './env.js';
 import { projectNames } from './names.js';
 import { detectPackageManager, localizeCommands, type PackageManager } from './package-manager.js';
 import { ask } from './prompt.js';
@@ -234,6 +235,7 @@ async function main(): Promise<void> {
     __PROJECT_DISPLAY_NAME__: names.display,
     __KRATE_VERSION__: krateRange(pkg.version),
   });
+  writeEnvFiles(targetDir);
   for (const file of ['README.md', 'AGENTS.md']) {
     const path = join(targetDir, file);
     writeFileSync(path, localizeCommands(readFileSync(path, 'utf-8'), packageManager));

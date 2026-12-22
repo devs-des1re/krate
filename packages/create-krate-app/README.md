@@ -63,6 +63,7 @@ A ready-to-run Krate project:
 - `src/krate-react.d.ts` - (`react` template) bridges `@types/react` and Krate's JSX types so `npm run typecheck` passes
 - `src/styles/global.css` - global styles, imported by the layout
 - `public/` - static assets (favicon, `robots.txt`)
+- `.env` - local values, ignored by git, with the same keys in `.env.example`
 - `AGENTS.md` - guidance for AI agents and contributors working in the app
 - `CLAUDE.md` - imports `AGENTS.md` so Claude Code reads the same guidance
 

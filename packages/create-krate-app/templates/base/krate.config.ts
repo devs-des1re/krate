@@ -5,6 +5,11 @@ export default defineConfig({
   outDir: "dist",
   pagesDir: "src/pages",
   publicDir: "public",
+  site: {
+    url: process.env.SITE_URL,
+    name: "__PROJECT_DISPLAY_NAME__",
+  },
+
   minify: true,
   sourcemap: false,
 

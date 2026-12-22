@@ -29,6 +29,17 @@ Open [http://localhost:3000](http://localhost:3000) to see your app.
 | `npm run typecheck` | Generate types and run TypeScript           |
 | `npm run check`  | Build and run the a11y, SEO and size checks     |
 
+## Environment variables
+
+`.env` holds local values and is ignored by git. `.env.example` lists the same
+keys and is committed; copy it to `.env` in a new checkout:
+
+```bash
+cp .env.example .env
+```
+
+Set `SITE_URL` to the public URL in production.
+
 ## Project structure
 
 ```

@@ -51,9 +51,15 @@ itself, which sees the variables from `envDir`). The built `server.mjs` of
 `krate deploy --target node` never reads `.env` files: set the variables in the
 environment of the process (systemd `EnvironmentFile=`, `docker run --env-file`).
 
-Files named `.env.local` and `.env.*.local` (your local, machine-specific
-overrides) are listed in the `.gitignore` that `create-krate-app` generates so
-secrets are not committed; add them to the `.gitignore` of an existing project. Keep non-secret defaults in committed `.env` files.
+The `.gitignore` that `create-krate-app` generates ignores `.env` and `.env.*`,
+so secrets are not committed, and keeps `.env.example`, which lists the same keys
+without secret values. Add the same lines to an existing project:
+
+```
+.env
+.env.*
+!.env.example
+```
 
 ## File syntax
 

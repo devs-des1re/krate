@@ -1,8 +1,7 @@
 import { defineConfig, docs, sitemap } from '@krate/core';
 import { baseDocsTheme } from '@krate/base-docs-theme';
 
-// Replace with your production URL.
-const baseUrl = "https://example.com";
+const baseUrl = process.env.SITE_URL || "https://example.com";
 
 export default defineConfig({
   entry: "src/pages/index.tsx",

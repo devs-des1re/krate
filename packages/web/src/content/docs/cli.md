@@ -64,7 +64,8 @@ npx create-krate-app@latest my-app
 
 The scaffolder needs Node.js 20 or later and says so before it creates anything.
 The commands in the generated `README.md` and `AGENTS.md` use the package manager
-you chose.
+you chose. `.env` is ignored by git; `.env.example` holds the same keys and is
+committed.
 
 For a documentation site, use `create-krate-docs` instead.
 

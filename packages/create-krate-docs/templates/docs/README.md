@@ -59,6 +59,11 @@ order: 1
     +-- components/        # project components (docs shell comes from @krate/base-docs-theme)
 ```
 
+## Environment variables
+
+`.env` files are ignored by git and `.env.example` is committed. Copy it to
+`.env` and set `SITE_URL` to your production URL.
+
 ## Configuration
 
 Edit `krate.config.ts` to change the site title, add social links, point the
