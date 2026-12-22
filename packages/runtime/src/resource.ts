@@ -8,7 +8,10 @@ export interface ResourceReturn<T, I = undefined> {
 }
 
 export interface ResourceActions<T> {
-  mutate: (fn: (prev: T | undefined) => T) => void;
+  mutate: {
+    (fn: (prev: T | undefined) => T): void;
+    (fn: (prev: T | undefined) => T, save: () => Promise<unknown>): Promise<void>;
+  };
   refetch: () => void;
 }
 
@@ -34,19 +37,22 @@ interface Entry {
   key?: string;
   base: unknown;
   has: boolean;
+  shown: boolean;
   loading: boolean;
   error: unknown;
   state: ResourceReturn<unknown>['state'];
+  pending: Update[];
   run: Promise<void> | null;
   quiet: boolean;
   abort?: AbortController;
+  resume: (() => void) | null;
   subs: Set<() => void>;
 }
 
 const shared = new Map<string, Entry>();
 
 function newEntry(key: string | undefined, base: unknown, has: boolean): Entry {
-  return { key, base, has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', run: null, quiet: false, subs: new Set() };
+  return { key, base, has, shown: has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', pending: [], run: null, quiet: false, resume: null, subs: new Set() };
 }
 
 function emit(e: Entry): void {
@@ -71,6 +77,10 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 function load(e: Entry, fetcher: (signal: AbortSignal) => Promise<unknown>, refresh: boolean, quiet: boolean): void {
+  if (e.pending.length) {
+    e.resume = () => load(e, fetcher, refresh, quiet);
+    return;
+  }
   stop(e);
   const abort = (e.abort = new AbortController());
   e.state = refresh ? 'refreshing' : 'loading';
@@ -91,7 +101,7 @@ function load(e: Entry, fetcher: (signal: AbortSignal) => Promise<unknown>, refr
     (value) =>
       finish(() => {
         e.base = value;
-        e.has = true;
+        e.has = e.shown = true;
         e.error = undefined;
         e.state = 'ready';
       }),
@@ -150,7 +160,7 @@ export function createResource<T, S = void>(
 
   const sync = () => {
     const e = entry;
-    if (e.has) setData(() => e.base as T);
+    if (e.shown) setData(() => e.pending.reduce((value, fn) => fn(value), e.base) as T);
     setLoading(e.loading);
     setError(() => e.error);
     setState(e.state);
@@ -243,9 +253,44 @@ export function createResource<T, S = void>(
     state: { get: () => state() },
   });
 
-  const mutate = (fn: Update): void => {
+  const save = async (fn: Update, commit: () => Promise<unknown>): Promise<void> => {
+    const e = entry;
+    e.pending.push(fn);
+    e.shown = true;
+    if (e.run) {
+      const { quiet } = e;
+      const refresh = e.state === 'refreshing';
+      stop(e);
+      e.loading = false;
+      e.state = e.has ? 'ready' : 'unresolved';
+      e.resume = () => {
+        if (entry === e) start(refresh, quiet);
+      };
+    }
+    emit(e);
+    let done = false;
+    try {
+      await commit();
+      done = true;
+    } finally {
+      e.pending.splice(e.pending.indexOf(fn), 1);
+      if (done) {
+        e.base = fn(e.base);
+        e.has = true;
+      }
+      emit(e);
+      const { resume } = e;
+      if (resume && !e.pending.length) {
+        e.resume = null;
+        if (e.subs.size) resume();
+      }
+    }
+  };
+
+  const mutate = (fn: Update, commit?: () => Promise<unknown>): any => {
+    if (commit) return save(fn, commit);
     entry.base = fn(entry.base);
-    entry.has = true;
+    entry.has = entry.shown = true;
     if (entry.subs.size) emit(entry);
     else sync();
   };

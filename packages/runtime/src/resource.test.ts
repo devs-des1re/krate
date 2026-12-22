@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createResource } from './resource';
+import { createResource, type ResourceActions, type ResourceReturn } from './resource';
 import { createEffect, createRoot, createSignal } from './signal';
 
 const disposers: (() => void)[] = [];
@@ -236,5 +236,70 @@ describe('shared keys', () => {
     answer.resolve('done');
     await settle();
     expect(b.value[0]()).toBe('done');
+  });
+});
+
+describe('optimistic mutate', () => {
+  const list = (): { value: [ResourceReturn<string[], string[]>, ResourceActions<string[]>] } =>
+    mount(() => createResource('a', async () => ['server'], { initialData: ['a'] }));
+
+  it('shows the change at once and keeps it when the save works', async () => {
+    const [items, { mutate }] = list().value;
+    const save = deferred<void>();
+    const done = mutate((prev) => [...prev!, 'b'], () => save.promise);
+    expect(items()).toEqual(['a', 'b']);
+    save.resolve();
+    await done;
+    expect(items()).toEqual(['a', 'b']);
+  });
+
+  it('rolls back only the change that failed', async () => {
+    const [items, { mutate }] = list().value;
+    const first = deferred<void>();
+    const second = deferred<void>();
+    const failed = expect(mutate((prev) => [...prev!, 'b'], () => first.promise)).rejects.toThrow('no');
+    const saved = mutate((prev) => [...prev!, 'c'], () => second.promise);
+    expect(items()).toEqual(['a', 'b', 'c']);
+    first.reject(new Error('no'));
+    await failed;
+    expect(items()).toEqual(['a', 'c']);
+    second.resolve();
+    await saved;
+    expect(items()).toEqual(['a', 'c']);
+  });
+
+  it('holds a refetch until the save is finished', async () => {
+    const fetcher = vi.fn(async () => ['a', 'b']);
+    const { value } = mount(() => createResource('a', fetcher, { initialData: ['a'] }));
+    const [items, { mutate, refetch }] = value;
+    await settle();
+    const save = deferred<void>();
+    const done = mutate((prev) => [...prev!, 'b'], () => save.promise);
+    refetch();
+    await settle();
+    expect(fetcher).not.toHaveBeenCalled();
+    save.resolve();
+    await done;
+    await settle();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(items()).toEqual(['a', 'b']);
+  });
+
+  it('restarts a load it interrupted and drops a failed change with no data', async () => {
+    const answer = deferred<string[]>();
+    const fetcher = vi.fn(() => answer.promise);
+    const { value } = mount(() => createResource<string[], string>('a', fetcher));
+    const [items, { mutate }] = value;
+    const save = deferred<void>();
+    const failed = expect(mutate(() => ['draft'], () => save.promise)).rejects.toThrow('no');
+    expect(items()).toEqual(['draft']);
+    save.reject(new Error('no'));
+    await failed;
+    expect(items()).toBeUndefined();
+    await settle();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    answer.resolve(['server']);
+    await settle();
+    expect(items()).toEqual(['server']);
   });
 });

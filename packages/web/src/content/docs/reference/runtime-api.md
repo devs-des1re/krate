@@ -459,6 +459,7 @@ user.loading    // boolean
 user.error      // error or undefined
 user.state      // 'unresolved' | 'loading' | 'ready' | 'error' | 'refreshing'
 mutate(prev => ({ ...prev, name: 'new' }))  // change the data locally
+await mutate(change, save)                  // show the change, undo it if save() rejects
 refetch()       // trigger re-fetch
 ```
 

@@ -305,6 +305,28 @@ function, `key: (id) => "user:" + id`, to build the whole key yourself. The data
 is dropped when no component on the page uses it. Keys do nothing during server
 rendering, so requests never see each other's data.
 
+### Optimistic updates
+
+Give `mutate` a second function that saves the change. The page shows the change
+at once and takes it back if saving fails:
+
+```tsx
+async function add(title: string) {
+  try {
+    await mutate(
+      (todos) => [...todos, { title }],
+      () => postJson("/api/todos", { title }),
+    );
+  } catch {
+    toast.error("Could not save");
+  }
+}
+```
+
+Only the failed change is taken back; other changes still being saved stay. A
+refetch waits until saving is done, so it cannot bring back old data. Call
+`refetch()` afterwards if the server adds something to the record, such as an id.
+
 ## Other request-time concerns
 
 Per-request redirects and headers are handled by `middleware.ts`, which runs
