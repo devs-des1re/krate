@@ -771,3 +771,61 @@ export default async function Page() {
         );
     }
 }
+
+/// A component of an installed Krate package that renders another file of
+/// its package: the island module finds that file.
+#[test]
+fn a_package_component_imports_its_sibling() {
+    if !ready() {
+        return;
+    }
+    let dir = browser_project("async-islands-siblings");
+    let cfg = config(dir.path());
+    write(
+        dir.path(),
+        "node_modules/@krate/kit/package.json",
+        r#"{"name":"@krate/kit","version":"1.0.0","type":"module","main":"src/index.ts"}"#,
+    );
+    write(
+        dir.path(),
+        "node_modules/@krate/kit/src/index.ts",
+        "export * from './panel/panel';\nexport * from './list/list';\n",
+    );
+    write(
+        dir.path(),
+        "node_modules/@krate/kit/src/list/list.tsx",
+        r#"import { createSignal } from '@krate/runtime';
+export function List(props) {
+  const [n, setN] = createSignal(0);
+  return <button id="list" onClick={() => setN(n() + 1)}>{props.label} {n()}</button>;
+}
+"#,
+    );
+    write(
+        dir.path(),
+        "node_modules/@krate/kit/src/panel/panel.tsx",
+        r#"import { createSignal } from '@krate/runtime';
+import { List } from '../list/list';
+export function Panel(props) {
+  const [open, setOpen] = createSignal(true);
+  return <section><button onClick={() => setOpen(!open())}>open</button><List label={props.label} /></section>;
+}
+"#,
+    );
+    write(
+        dir.path(),
+        "src/pages/index.tsx",
+        r#"import { Panel } from '@krate/kit';
+export default async function Page() {
+  const label = await Promise.resolve('items');
+  return <main><Panel label={label} /></main>;
+}
+"#,
+    );
+    let out = build(&cfg).unwrap_or_else(|e| panic!("{e:#?}"));
+    assert!(
+        !out.diagnostics.iter().any(|d| !d.is_warning()),
+        "{:#?}",
+        out.diagnostics
+    );
+}
