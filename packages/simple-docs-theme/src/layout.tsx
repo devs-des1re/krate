@@ -10,6 +10,7 @@ import {
   ThemeSwitch,
 } from "./chrome";
 import type { SimpleDocsThemeOptions } from "./index";
+import { CopyPage } from "./copy-page";
 import "./theme.css";
 
 function feedbackURL(feedback: { repo: string; discussions?: boolean }, title: string, positive: boolean): string {
@@ -149,7 +150,10 @@ export default function SimpleDocsLayout(props: DocsLayoutProps) {
         </aside>
 
         <main class="simple-main" id="main">
-          <Breadcrumbs items={props.breadcrumbs} />
+          <div class="simple-page-top">
+            <Breadcrumbs items={props.breadcrumbs} />
+            {!isHero && <CopyPage url={props.markdownUrl} />}
+          </div>
 
           {props.titleHTML && !isHero && (
             <div class="simple-content simple-title" dangerouslySetInnerHTML={{ __html: props.titleHTML }} />

@@ -3,7 +3,8 @@
 A zero-JS docs theme for [Krate](https://github.com/kratejs/krate)'s `docs`
 plugin. Its chrome ships no client runtime: the color-theme switch and the
 mobile drawer compile to CSS signals, and the sidebar and mobile table of
-contents use native `<details>` disclosures and links. It has no client-side
+contents use native `<details>` disclosures and links. The "Copy page" button is
+one small inline script; `docs({ markdown: false })` removes it. It has no client-side
 search UI. For the full shell with search, use `@krate/base-docs-theme`.
 
 ## Install

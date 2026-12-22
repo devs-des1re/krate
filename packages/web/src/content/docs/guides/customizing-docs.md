@@ -165,6 +165,11 @@ plugin then removes the leading `<h1>` from `children` and passes it as
 `titleHTML`; render it, then the description, then `{children}`. Themes without
 the flag keep the heading in `children`. Both built-in themes use it.
 
+`markdownUrl` is the address of the page's
+[Markdown source](/docs/features/llms-txt/#one-page-as-markdown). Both built-in
+themes use it for their **Copy page** button. It is not set on tag and category
+pages, or with `docs({ markdown: false })`.
+
 ## Theming
 
 The default `@krate/base-docs-theme` package ships the stock shell - navbar,

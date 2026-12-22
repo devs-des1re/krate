@@ -1030,6 +1030,9 @@ impl Builder {
                     .map_err(|e| vec![Diagnostic::error(format!("writing {rel}: {e}"))].into())
             };
             write("docs/data/sidebar.json", &site.sidebar_json())?;
+            for (rel, text) in site.markdown_files() {
+                write(&rel, &text)?;
+            }
             write(
                 "docs/data/search-index.json",
                 &site.search_index(&site::base_url_path(&self.config)),

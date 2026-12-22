@@ -2,6 +2,7 @@ import { SidebarNav, TOCNav, Breadcrumbs, PrevNext, SocialLinks } from "./chrome
 import { DocsSearch } from "./search";
 import { createSignal, createEffect, onMount, onCleanup } from "@krate/runtime";
 import { initialTheme } from "./colormode";
+import { CopyPage } from "./copy-page";
 import "./theme.css";
 
 interface SidebarItem {
@@ -72,6 +73,7 @@ interface I18nProps {
 }
 
 interface BaseDocsLayoutProps {
+  markdownUrl?: string;
   pageTitle: string;
   siteTitle: string;
   children: any;
@@ -415,7 +417,10 @@ export default function BaseDocsLayout(props: BaseDocsLayoutProps) {
 
       <div class="docs-body">
         <main class="docs-main" id="main">
-          <Breadcrumbs items={props.breadcrumbs} />
+          <div class="docs-page-top">
+            <Breadcrumbs items={props.breadcrumbs} />
+            {!isHero && <CopyPage url={props.markdownUrl} />}
+          </div>
           {props.titleHTML && (
             <div class="docs-content docs-title" data-pagefind-body dangerouslySetInnerHTML={{ __html: props.titleHTML }} />
           )}

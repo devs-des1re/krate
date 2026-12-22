@@ -40,6 +40,20 @@ export default defineConfig({
 `site.description` (or the deprecated `seo.*` aliases, and the docs plugin's
 options) when omitted. Set `full: false` to skip `llms-full.txt`. Draft pages are excluded.
 
+## One page as Markdown
+
+The docs plugin publishes the Markdown source of every page beside it:
+`/docs/guides/intro/` is also at `/docs/guides/intro.md`, and the docs home is
+at `/docs.md`. Front matter and MDX imports are left out, and a page without a
+`# Title` gets one from its `title`. HTML comments in the source are published
+too.
+
+Both docs themes show a **Copy page** button that copies this file, ready to
+paste into an AI tool. The file is fetched on click, so pages do not grow.
+
+Turn off the files and the button with `docs({ markdown: false })`. In a
+[custom theme](/docs/guides/customizing-docs/), the URL is `props.markdownUrl`.
+
 ## Krate's own docs
 
 krate.js.org publishes `/llms.txt` and `/llms-full.txt` for the framework docs

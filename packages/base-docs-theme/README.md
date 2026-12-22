@@ -3,7 +3,8 @@
 The default docs theme for [Krate](https://github.com/kratejs/krate)'s `docs`
 plugin. It renders the stock docs shell as one composable layout: navbar,
 sidebar, table of contents, breadcrumbs, prev/next links, social links, a
-search dialog, a light/dark toggle and optional "Was this helpful?" feedback.
+search dialog, a light/dark toggle, a button that copies the page as Markdown
+and optional "Was this helpful?" feedback.
 It is what `create-krate-docs` scaffolds and what krate.js.org uses.
 
 ## Install

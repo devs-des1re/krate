@@ -867,6 +867,11 @@ export interface DocsPluginOptions {
   breadcrumbs?: boolean;
   /** Show prev/next links (default true). */
   pagination?: boolean;
+  /**
+   * Publish each page's Markdown beside it (`/docs/guides/intro.md`), which the
+   * themes' "Copy page" button copies (default true).
+   */
+  markdown?: boolean;
   /** Fill "last updated" from git history (default true). */
   lastUpdated?: boolean;
   /**

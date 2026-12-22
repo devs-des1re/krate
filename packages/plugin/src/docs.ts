@@ -144,6 +144,8 @@ export interface DocsLayoutProps<Options = DocsThemeOptions> {
   tocLabel?: string;
   /** "Edit this page" link (from `editUrl` or `editLinkBase`). */
   editUrl?: string;
+  /** URL of the page's Markdown source, unless `docs({ markdown: false })`. */
+  markdownUrl?: string;
   /** Page tags (rendered as chips + included in search). */
   tags?: string[];
   /** Page categories (rendered as chips linking to category indexes). */
@@ -218,6 +220,11 @@ export interface DocsOptions {
   breadcrumbs?: boolean;
   /** Show prev/next links (default true). */
   pagination?: boolean;
+  /**
+   * Publish each page's Markdown beside it (`/docs/guides/intro.md`), which the
+   * themes' "Copy page" button copies (default true).
+   */
+  markdown?: boolean;
   /** Fill "last updated" from git history (default true). */
   lastUpdated?: boolean;
   /**

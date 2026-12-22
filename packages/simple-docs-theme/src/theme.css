@@ -618,6 +618,39 @@ body:has(.simple-page) {
     text-decoration: underline;
 }
 
+.simple-page-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.simple-copy-page {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin: 0 0 0.75rem auto;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--simple-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--simple-muted);
+    font: 0.8125rem var(--simple-font);
+    cursor: pointer;
+}
+
+.simple-copy-page svg {
+    margin-right: 0.4rem;
+}
+
+.simple-copy-page:hover {
+    color: var(--simple-accent);
+}
+
+.simple-copy-page[data-state] .simple-copy-page-label {
+    display: none;
+}
+
 .simple-description {
     margin: 0 0 1.5rem;
     color: var(--simple-muted);
@@ -1204,6 +1237,7 @@ body:has(.simple-page) {
         font-size: 11pt;
     }
 
+    .simple-copy-page,
     .simple-skip,
     .simple-version-banner,
     .simple-header,

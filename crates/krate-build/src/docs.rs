@@ -37,6 +37,7 @@ pub struct DocsOptions {
     /// "light", "dark" or "system".
     pub default_theme: String,
     pub theme_script: bool,
+    pub markdown: bool,
 }
 
 /// A theme module: a path relative to the project, or a package
@@ -108,6 +109,7 @@ impl DocsOptions {
             root_layout: b(o, "rootLayout", false),
             default_theme: s(o, "defaultTheme"),
             theme_script: b(o, "themeScript", true),
+            markdown: b(o, "markdown", true),
             edit_link_base: s(o, "editLinkBase"),
             ..Default::default()
         };
@@ -333,6 +335,32 @@ fn normalize_page_path(path: &str) -> &str {
         return "";
     }
     path.strip_suffix("/index").unwrap_or(path)
+}
+
+fn markdown_file(path: &str) -> String {
+    let base = BASE.trim_start_matches('/');
+    match normalize_page_path(path) {
+        "" => format!("{base}.md"),
+        p => format!("{base}/{p}.md"),
+    }
+}
+
+fn page_markdown(page: &DocPage) -> String {
+    let mut body = page.entry.body.clone();
+    for stmt in &page.entry.doc.esm {
+        body = body.replacen(stmt.trim(), "", 1);
+    }
+    let body = body.trim();
+    if body.starts_with("# ") {
+        return format!("{body}\n");
+    }
+    let mut out = format!("# {}\n\n", page.title);
+    if !page.description.is_empty() {
+        let _ = write!(out, "{}\n\n", page.description);
+    }
+    out.push_str(body);
+    out.push('\n');
+    out
 }
 
 /// The URL of a docs page path.
@@ -1139,6 +1167,18 @@ impl DocsSite {
         }
     }
 
+    /// Each page's Markdown source and the file it is written to
+    /// (`docs/guides/intro.md` for `/docs/guides/intro/`).
+    pub fn markdown_files(&self) -> Vec<(String, String)> {
+        if !self.opts.markdown {
+            return Vec::new();
+        }
+        self.pages
+            .iter()
+            .map(|p| (markdown_file(&p.path), page_markdown(p)))
+            .collect()
+    }
+
     /// The search index (`docs/data/search-index.json`).
     pub fn search_index(&self, base: &str) -> String {
         #[derive(Serialize)]
@@ -1524,6 +1564,12 @@ impl DocsSite {
         }
         if !page.edit_url.is_empty() {
             prop("editUrl", json(&page.edit_url));
+        }
+        if opts.markdown && !page.synthetic {
+            prop(
+                "markdownUrl",
+                json(&format!("{}/{}", cx.base_path, markdown_file(&page.path))),
+            );
         }
         if !page.tags.is_empty() {
             prop("tags", to_json(&page.tags));
@@ -1981,6 +2027,59 @@ fn any_value(a: &Any) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn page(slug: &str, body: &str, esm: &[&str]) -> DocPage {
+        let entry = Arc::new(Entry {
+            slug: slug.into(),
+            path: format!("{slug}.mdx"),
+            data: [
+                ("title".to_owned(), Value::Str("Intro".into())),
+                ("description".to_owned(), Value::Str("Start here.".into())),
+            ]
+            .into_iter()
+            .collect(),
+            body: body.into(),
+            html: String::new(),
+            headings: Vec::new(),
+            inputs: Vec::new(),
+            doc: Arc::new(krate_markdown::Document {
+                esm: esm.iter().map(|s| (*s).to_owned()).collect(),
+                ..Default::default()
+            }),
+        });
+        DocPage::from_entry(entry, Path::new(""), &DocsOptions::default())
+    }
+
+    #[test]
+    fn markdown_files_sit_beside_their_pages() {
+        let mut site = DocsSite {
+            opts: DocsOptions {
+                markdown: true,
+                ..Default::default()
+            },
+            pages: vec![
+                page("index", "# Home\n\nHi.\n", &[]),
+                page("guides/index", "Text.\n", &[]),
+                page(
+                    "guides/a",
+                    "import { X } from \"./x\";\n\n# A\n\n<X />\n",
+                    &["import { X } from \"./x\";"],
+                ),
+            ],
+            sidebar: Vec::new(),
+        };
+        let file = |name: &str, text: &str| (name.to_owned(), text.to_owned());
+        assert_eq!(
+            site.markdown_files(),
+            [
+                file("docs.md", "# Home\n\nHi.\n"),
+                file("docs/guides.md", "# Intro\n\nStart here.\n\nText.\n"),
+                file("docs/guides/a.md", "# A\n\n<X />\n"),
+            ]
+        );
+        site.opts.markdown = false;
+        assert!(site.markdown_files().is_empty());
+    }
 
     #[test]
     fn taxonomy_merges_colliding_slugs_and_hashes_empty_ones() {
