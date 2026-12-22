@@ -64,6 +64,20 @@ describe('toast', () => {
     expect(visible()).toEqual(['b']);
   });
 
+  it('runs the action and closes, unless the action prevents that', () => {
+    const undo = vi.fn();
+    toast({ title: 'Deleted', action: { label: 'Undo', onClick: undo } });
+    const button = document.querySelector<HTMLButtonElement>('.krate-toast-action')!;
+    expect(button.textContent).toBe('Undo');
+    button.click();
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(visible()).toEqual([]);
+
+    const retry = toast({ title: 'Failed', action: { label: 'Retry', onClick: (e) => (e.preventDefault(), retry.update('Retrying')) } });
+    document.querySelector<HTMLButtonElement>('.krate-toast-action')!.click();
+    expect(visible()).toEqual(['Retrying']);
+  });
+
   it('updates in place, by handle or by id, and restarts the time', () => {
     const saving = toast({ id: 'save', title: 'Saving', description: 'Wait' });
     const el = document.getElementById('save');

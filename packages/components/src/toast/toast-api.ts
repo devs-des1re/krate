@@ -7,6 +7,12 @@ export interface ToastOptions {
   /** Milliseconds before the toast dismisses itself; 0 keeps it until closed. Default 5000. */
   duration?: number;
   id?: string;
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  onClick: (e: MouseEvent) => void;
 }
 
 export interface ToastHandle {
@@ -106,6 +112,15 @@ function show(id: string, options: ToastOptions): void {
   const body = part(el, 'div', 'body', '');
   if (options.title) part(body, 'div', 'title', options.title);
   if (options.description) part(body, 'div', 'description', options.description);
+  const { action } = options;
+  if (action) {
+    const button = part(el, 'button', 'action', action.label) as HTMLButtonElement;
+    button.type = 'button';
+    button.addEventListener('click', (e) => {
+      action.onClick(e);
+      if (!e.defaultPrevented) dismiss(id);
+    });
+  }
   const close = part(el, 'button', 'close', '\u00D7') as HTMLButtonElement;
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');

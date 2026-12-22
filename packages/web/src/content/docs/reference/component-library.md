@@ -251,7 +251,8 @@ toast({ title: 'Saved', description: 'Your changes were saved.', variant: 'succe
 ```
 
 Options: `title`, `description`, `variant` (`default`, `success`, `destructive`),
-`duration` in milliseconds (default 5000; `0` keeps it until closed), and `id`.
+`duration` in milliseconds (default 5000; `0` keeps it until closed), `action`
+and `id`.
 `toast()` is client-only; calling it during server rendering throws. It needs no `<Toast>` or other host on the page: it
 creates its own region and ships the toast styles itself, so importing `toast`
 is enough.
@@ -267,6 +268,17 @@ replaces that toast instead of adding one:
 ```tsx
 const upload = toast({ title: "Uploading", duration: 0 });
 upload.update({ title: "Uploaded", variant: "success", duration: 5000 });
+```
+
+`action` adds a button, for example to undo or retry. The toast closes after it
+runs; call `event.preventDefault()` to keep it open:
+
+```tsx
+toast({
+  title: "Message deleted",
+  duration: 8000,
+  action: { label: "Undo", onClick: () => restore(message) },
+});
 ```
 
 `toast.dismiss(id)` closes one toast and `toast.dismiss()` closes all of them.

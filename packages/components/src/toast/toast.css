@@ -30,6 +30,21 @@
   color: var(--krate-text-muted, #737373);
   margin-top: 2px;
 }
+.krate-toast-action {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--krate-border, #e5e5e5);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--krate-text, #0a0a0a);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.krate-toast-action:hover {
+  background: var(--krate-surface, #f5f5f5);
+}
 .krate-toast-close {
   display: inline-flex;
   align-items: center;
