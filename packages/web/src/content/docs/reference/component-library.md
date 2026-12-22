@@ -44,8 +44,8 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `Switch` | Toggle switch | `label`, `name`, `value`, `defaultChecked`, `disabled`, `required`, `id`, `class`, `className` |
 | `Slider` | Range slider | `min`, `max`, `step`, `defaultValue`, `label`, `name`, `disabled`, `id`, `class`, `className`, `onChange`, `onInput` (optional: only a slider that passes a handler hydrates) |
 | `Select` / `NativeSelect` | Searchable select / native `<select>` | Select: `options`, `placeholder`, `name`, `label`, `defaultValue`, `disabled`, `id`, `class`, `className`; NativeSelect: `name`, `label`, `placeholder`, `options`, `defaultValue`, `disabled`, `id`, `required`, `class`, `className` |
-| `Input` | Text input | `type`, `value`, `placeholder`, `name`, `id`, `disabled`, `required`, `readonly`, `autocomplete`, `class`, `onInput` |
-| `Textarea` | Multi-line text input | `value`, `placeholder`, `name`, `id`, `rows`, `disabled`, `required`, `readonly`, `class`, `onInput` |
+| `Input` | Text input | `type`, `value`, `defaultValue` and the native attributes and events of `<input>`: `min`, `max`, `step`, `pattern`, `minLength`, `maxLength`, `required`, `readonly`, `disabled`, `aria-*`, `data-*`, `onInput`, `onChange`, `onBlur`, ... |
+| `Textarea` | Multi-line text input | `value`, `defaultValue`, `rows` and the native attributes and events of `<textarea>`, as on `Input` |
 | `Label` | Form label | `htmlFor`, `disabled`, `required`, `class`, `className`, `id` |
 | `Form` | Form container (`Form.Field`/`Form.Input`/`Form.Textarea`/`Form.Submit`) | `action`, `method`, `class`, `className`, `id` |
 | `OTPField` | One-time-password input | `length`, `value`, `name`, `onValueChange`, `disabled`, `label`, `autoFocus`, `onComplete` |
