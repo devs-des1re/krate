@@ -51,8 +51,38 @@ export function useOptimistic<T>(passthrough: T, _reducer?: unknown): [T, (actio
   return [passthrough, () => {}];
 }
 
-export function useActionState<S>(_action: unknown, initialState: S, _permalink?: string): [S, () => void, boolean] {
-  return [initialState, () => {}, false];
+/**
+ * The initial state. The dispatch of a server action names the endpoint its
+ * form posts to without JavaScript, with the initial state as the previous
+ * state, after what an inline action captured.
+ */
+export function useActionState<S>(action: unknown, initialState: S, permalink?: string): [S, () => void, boolean] {
+  const dispatch = (): void => {};
+  const target = nativeTarget(action, initialState, permalink);
+  if (target) Object.defineProperty(dispatch, 'actionUrl', { value: target });
+  return [initialState, dispatch, false];
+}
+
+function nativeTarget(action: unknown, initial: unknown, permalink: unknown): string {
+  if (typeof action !== 'function') return '';
+  const a = action as { actionUrl?: unknown; $$krateAction?: unknown; $$krateBound?: unknown };
+  if (typeof a.$$krateAction !== 'string' || typeof a.actionUrl !== 'string') return '';
+  const [path, query = ''] = a.actionUrl.split('?');
+  const params = new URLSearchParams(query);
+  const captured = params.get('__krate_args');
+  if (!captured && Array.isArray(a.$$krateBound) && a.$$krateBound.length > 0) return '';
+  let args: string;
+  try {
+    const leading: unknown[] = captured ? JSON.parse(captured) : [];
+    args = JSON.stringify([...leading, initial === undefined ? null : initial]);
+  } catch {
+    return '';
+  }
+  let target = path + '?__krate_args=' + encodeURIComponent(args);
+  if (typeof permalink === 'string' && permalink.startsWith('/') && !permalink.startsWith('//')) {
+    target += '&__krate_return=' + encodeURIComponent(permalink);
+  }
+  return target;
 }
 
 /**

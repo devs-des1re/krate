@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { useActionState } from './react-server';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { installRenderStore, withCacheScope, type CacheScope } from './cache-scope';
 import { clientBoundary, jsx, lazy, renderToString, renderToStringAsync, Script, Style } from './server';
@@ -61,6 +62,23 @@ describe('server actions', () => {
     expect(html).toContain('formaction="/__krate/action/a456"');
     expect(html).toContain('formmethod="post"');
     expect(html).toContain('data-krate-action');
+  });
+
+  it('renders the dispatch of useActionState as a POST with the initial state', () => {
+    const form = (action: unknown, permalink?: string) => {
+      const [, dispatch] = useActionState(action, { error: '' }, permalink);
+      return renderToString(jsx('form', { action: dispatch }));
+    };
+    const save = (url: string, bound: unknown[]) => Object.assign(() => {}, { actionUrl: url, $$krateAction: 'a1', $$krateBound: bound });
+    const args = (html: string) => JSON.parse(new URL(html.match(/action="([^"]+)"/)![1].replace(/&amp;/g, '&'), 'http://x').searchParams.get('__krate_args')!);
+    const html = form(save('/__krate/action/a1', []), '/todos/');
+    expect(html).toContain('method="post"');
+    expect(html).toContain('__krate_return=%2Ftodos%2F');
+    expect(args(html)).toEqual([{ error: '' }]);
+    expect(form(save('/__krate/action/a1', []), '//evil.example')).not.toContain('__krate_return');
+    expect(args(form(save('/__krate/action/a1?__krate_args=%5B%22k1.X%22%5D', ['k1.X'])))).toEqual(['k1.X', { error: '' }]);
+    expect(form(save('/__krate/action/a1', ['row-1']))).toBe('<form></form>');
+    expect(form(() => {})).toBe('<form></form>');
   });
 
   it('seals the arguments a server action was bound to into its URL', () => {
