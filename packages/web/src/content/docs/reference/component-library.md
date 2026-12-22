@@ -90,6 +90,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `VisuallyHidden` | Accessible hidden content | `class`, `className`, `id` |
 | `Toolbar` | Toolbar of controls | `label`, `class`, `className` |
 | `EmptyState` | What a list shows when it has nothing: icon, title, text and an action | `icon`, `title`, `description`, `action`, `id`, `class`, `className` |
+| `VirtualList` | List that renders only the rows in view | `items`, `rowHeight`, `height`, `renderRow`, `getKey`, `overscan`, `label`, `id`, `class`, `className` |
 
 ## Zero-JS compound components
 
@@ -397,6 +398,24 @@ Typing filters the list, Up and Down move through it, Enter adds or removes the
 option, Escape closes it and Backspace in the empty field removes the last tag.
 The form receives `name` once per value, so read it with
 `formData.getAll("languages")`.
+
+## Virtual list
+
+```tsx
+<VirtualList
+  label="Users"
+  items={users()}
+  rowHeight={48}
+  height={480}
+  getKey={(user) => user.id}
+  renderRow={(user) => <UserRow user={user} />}
+/>
+```
+
+Only the rows in view are in the page, plus `overscan` (default 5) above and
+below, so thousands of rows scroll smoothly. Every row is `rowHeight` pixels high.
+The browser's own find cannot see rows that are not rendered, so offer a search
+field, and use a plain list or `Pagination` for a few hundred rows.
 
 ## Props every component takes
 
