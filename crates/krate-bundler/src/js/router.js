@@ -347,6 +347,7 @@ async function navigate(url, push, key, opts = {}) {
       syncHead(doc);
       syncLoading(doc);
       endLoading();
+      globalThis.__KRATE_ROUTE__ = JSON.parse(doc.getElementById('__krate_page')?.textContent || '{}').r || '';
       active = swap(next, current.pathname !== url.pathname);
       styles.drop();
       runBoot(doc);

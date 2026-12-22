@@ -2320,6 +2320,7 @@ impl PageHooks for Hooks {
             path: planned.map_or(page.route.as_str(), |p| p.path.as_str()),
             error_page: planned.is_some_and(|p| matches!(p.kind, PageKind::Status(_))),
             lang: planned.and_then(|p| p.lang.as_deref()),
+            pattern: page.pattern.as_deref(),
         };
         let mut head = self.shell.head(doc.heads, &info);
         let mut html = match &self.plugins {

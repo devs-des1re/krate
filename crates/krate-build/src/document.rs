@@ -43,6 +43,9 @@ pub struct PageInfo<'p> {
     pub error_page: bool,
     /// The page's `lang` export, when it sets one.
     pub lang: Option<&'p str>,
+    /// The route pattern of a dynamic page, which the browser's
+    /// `useParams()` matches the URL against.
+    pub pattern: Option<&'p str>,
 }
 
 impl Shell {
@@ -459,11 +462,17 @@ impl Shell {
         for (k, v) in &merged_body {
             attr_always(&mut out, k, v);
         }
-        let _ = write!(
-            out,
-            ">\n<div id=\"root\">{}</div>\n{}</body>\n</html>\n",
-            doc.body, doc.scripts
-        );
+        let _ = write!(out, ">\n<div id=\"root\">{}</div>\n", doc.body);
+        if let Some(pattern) = info.pattern.filter(|_| !doc.scripts.is_empty()) {
+            let json = serde_json::json!({ "r": pattern })
+                .to_string()
+                .replace('<', "\\u003c");
+            let _ = writeln!(
+                out,
+                "<script type=\"application/json\" id=\"__krate_page\">{json}</script>"
+            );
+        }
+        let _ = write!(out, "{}</body>\n</html>\n", doc.scripts);
         out
     }
 }
@@ -983,5 +992,32 @@ mod tests {
         assert!(!head.contains("canonical"), "{head}");
         assert!(!head.contains("og:url"), "{head}");
         assert!(head.contains("<meta name=\"description\" content=\"Default\">"));
+    }
+
+    #[test]
+    fn dynamic_pages_with_scripts_carry_their_route_pattern() {
+        let s = shell();
+        let render = |pattern, scripts| {
+            let doc = krate_bundler::Document {
+                head: "",
+                heads: &[],
+                body: "<h1>x</h1>",
+                stylesheets: &[],
+                preloads: &[],
+                scripts,
+            };
+            let info = PageInfo {
+                path: "/blog/a/",
+                pattern,
+                ..Default::default()
+            };
+            s.document("", &info, &doc)
+        };
+        let script = "<script src=\"/a.js\"></script>";
+        assert!(render(Some("/blog/[slug]"), script).contains(
+            "</div>\n<script type=\"application/json\" id=\"__krate_page\">{\"r\":\"/blog/[slug]\"}</script>\n<script src"
+        ));
+        assert!(!render(Some("/blog/[slug]"), "").contains("__krate_page"));
+        assert!(!render(None, script).contains("__krate_page"));
     }
 }
