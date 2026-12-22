@@ -470,6 +470,7 @@ The third argument is optional:
 | `retry` | Attempts after a failure: a number, or `{ count, delay = 1000, maxDelay = 30000, when }`. The wait doubles each time |
 | `refetchOnFocus`, `refetchOnReconnect` | Load again in the background when the tab gets focus or the browser is online again |
 | `refetchInterval` | Load again in the background every so many milliseconds |
+| `key` | A string, or a function of the source. Resources with the same key and source share one request and its data |
 
 See [Data Fetching](/docs/features/data-fetching/#client-side-data-createresource).
 

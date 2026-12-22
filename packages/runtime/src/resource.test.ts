@@ -179,3 +179,62 @@ describe('background refetch', () => {
     expect(n).toBe(4);
   });
 });
+
+describe('shared keys', () => {
+  it('sends one request and shares results, refetches and mutations', async () => {
+    let n = 0;
+    const fetcher = vi.fn(async (id: number) => `${id}:${++n}`);
+    const make = () => createResource(7, fetcher, { key: 'user' });
+    const a = mount(make);
+    const b = mount(make);
+    await settle();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect([a.value[0](), b.value[0]()]).toEqual(['7:1', '7:1']);
+    const late = mount(make);
+    await settle();
+    expect(late.value[0]()).toBe('7:1');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    b.value[1].refetch();
+    await settle();
+    expect([a.value[0](), late.value[0]()]).toEqual(['7:2', '7:2']);
+    a.value[1].mutate(() => 'local');
+    await settle();
+    expect(b.value[0]()).toBe('local');
+  });
+
+  it('keeps sources apart and forgets data nobody uses', async () => {
+    const fetcher = vi.fn(async (id: number) => id);
+    const one = mount(() => createResource(1, fetcher, { key: 'n' }));
+    const two = mount(() => createResource(2, fetcher, { key: 'n' }));
+    await settle();
+    expect([one.value[0](), two.value[0]()]).toEqual([1, 2]);
+    one.dispose();
+    await settle();
+    mount(() => createResource(1, fetcher, { key: 'n' }));
+    await settle();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the request alive while one component still needs it', async () => {
+    const answer = deferred<string>();
+    let signal: AbortSignal | undefined;
+    const make = () =>
+      createResource(
+        'x',
+        (_s, opts) => {
+          signal ??= opts!.signal;
+          return answer.promise;
+        },
+        { key: 'keep' },
+      );
+    const a = mount(make);
+    const b = mount(make);
+    await settle();
+    a.dispose();
+    await settle();
+    expect(signal!.aborted).toBe(false);
+    answer.resolve('done');
+    await settle();
+    expect(b.value[0]()).toBe('done');
+  });
+});

@@ -19,8 +19,9 @@ export interface ResourceRetry {
   when?: (error: unknown) => boolean;
 }
 
-export interface ResourceOptions<T> {
+export interface ResourceOptions<T, S = void> {
   initialData?: T;
+  key?: string | ((source: S) => string);
   retry?: number | ResourceRetry;
   refetchOnFocus?: boolean;
   refetchOnReconnect?: boolean;
@@ -30,6 +31,7 @@ export interface ResourceOptions<T> {
 type Update = (prev: any) => any;
 
 interface Entry {
+  key?: string;
   base: unknown;
   has: boolean;
   loading: boolean;
@@ -41,8 +43,10 @@ interface Entry {
   subs: Set<() => void>;
 }
 
-function newEntry(base: unknown, has: boolean): Entry {
-  return { base, has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', run: null, quiet: false, subs: new Set() };
+const shared = new Map<string, Entry>();
+
+function newEntry(key: string | undefined, base: unknown, has: boolean): Entry {
+  return { key, base, has, loading: !has, error: undefined, state: has ? 'ready' : 'unresolved', run: null, quiet: false, subs: new Set() };
 }
 
 function emit(e: Entry): void {
@@ -117,19 +121,19 @@ type Fetcher<T, S> = (source: S, opts?: { signal?: AbortSignal }) => Promise<T>;
 export function createResource<T, S = void>(
   source: (() => S) | S,
   fetcher: Fetcher<T, S>,
-  options: ResourceOptions<T> & { initialData: T },
+  options: ResourceOptions<T, S> & { initialData: T },
 ): [ResourceReturn<T, T>, ResourceActions<T>];
 export function createResource<T, S = void>(
   source: (() => S) | S,
   fetcher: Fetcher<T, S>,
-  options?: ResourceOptions<T>,
+  options?: ResourceOptions<T, S>,
 ): [ResourceReturn<T>, ResourceActions<T>];
 export function createResource<T, S = void>(
   source: (() => S) | S,
   fetcher: Fetcher<T, S>,
-  options: ResourceOptions<T> = {},
+  options: ResourceOptions<T, S> = {},
 ): [ResourceReturn<T>, ResourceActions<T>] {
-  const { initialData } = options;
+  const { key, initialData } = options;
   const retry: ResourceRetry = typeof options.retry === 'object' ? options.retry : { count: options.retry || 0 };
   const seeded = initialData !== undefined;
   const [data, setData] = createSignal<T | undefined>(initialData);
@@ -140,7 +144,7 @@ export function createResource<T, S = void>(
 
   const owner = suspenseHook()?.current() ?? null;
   let notified: Promise<void> | null = null;
-  let entry: Entry = newEntry(initialData, seeded);
+  let entry: Entry = newEntry(undefined, initialData, seeded);
   let first = true;
   let src: S;
 
@@ -175,9 +179,17 @@ export function createResource<T, S = void>(
   createEffect(() => {
     const next = typeof source === 'function' ? (source as () => S)() : source;
     const refresh = version() > 0;
-    const reuse = first && seeded;
-    if (!first && !Object.is(next, src)) {
-      entry = newEntry(entry.base, entry.has);
+    let reuse = first && seeded;
+    if (key !== undefined && typeof window !== 'undefined') {
+      const id = typeof key === 'function' ? key(next) : next === undefined ? key : key + ':' + JSON.stringify(next);
+      if (entry.key !== id || shared.get(id) !== entry) {
+        const known = shared.get(id);
+        reuse = known ? known.has || !!known.run : reuse;
+        entry = known || newEntry(id, first ? initialData : undefined, first && seeded);
+        shared.set(id, entry);
+      }
+    } else if (!first && !Object.is(next, src)) {
+      entry = newEntry(undefined, entry.base, entry.has);
     }
     first = false;
     src = next;
@@ -188,7 +200,9 @@ export function createResource<T, S = void>(
     onCleanup(() => {
       e.subs.delete(sync);
       queueMicrotask(() => {
-        if (!e.subs.size) stop(e);
+        if (e.subs.size) return;
+        stop(e);
+        if (e.key !== undefined && shared.get(e.key) === e) shared.delete(e.key);
       });
     });
   });

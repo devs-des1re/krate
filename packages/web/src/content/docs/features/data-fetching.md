@@ -254,6 +254,7 @@ const [data, actions] = createResource(source, fetcher, {
   refetchOnFocus: false,
   refetchOnReconnect: false,
   refetchInterval: 0,
+  key: undefined,
 });
 ```
 
@@ -289,6 +290,20 @@ createResource(source, fetcher, {
 every so many milliseconds. These run in the background: `loading` stays `false`,
 the old data stays on the page and `state` is `refreshing`. They skip a hidden
 tab and a resource that is loading already.
+
+### Shared cache keys
+
+Components that use the same `key` share one request and one copy of the data. A
+`refetch()` or `mutate()` in one updates all of them:
+
+```typescript
+export const useUser = (id: () => string) => createResource(id, fetchUser, { key: "user" });
+```
+
+The source is part of the key, so user 1 and user 2 are kept apart. Pass a
+function, `key: (id) => "user:" + id`, to build the whole key yourself. The data
+is dropped when no component on the page uses it. Keys do nothing during server
+rendering, so requests never see each other's data.
 
 ## Other request-time concerns
 
