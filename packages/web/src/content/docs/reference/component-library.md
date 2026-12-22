@@ -67,6 +67,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `Sheet` | Edge-anchored dialog/drawer (`Sheet.Trigger`/`Sheet.Content`/`Sheet.Close`/`Sheet.Title`/`Sheet.Description`) | `label`, `defaultValue`, `defaultOpen`, `open`, `onOpenChange`, `id`, `class`, `className` |
 | `Sidebar` | App sidebar that collapses and becomes a drawer on phones ([below](#app-sidebar)) | `brand`, `profile`, `label`, `defaultCollapsed`, `storageKey`, `menuLabel`, `closeLabel`, `collapseLabel`, `id`, `class`, `className` |
 | `Command` | Filterable command list / palette | `items`, `placeholder`, `emptyText`, `label`, `class`, `id`, `onSelect` |
+| `CommandDialog` | `Command` in a modal, opened with Ctrl+K or Cmd+K | `items`, `onSelect`, `hotkey`, `triggerLabel`, `label`, `placeholder`, `emptyText`, `id`, `class`, `className` |
 | `HoverCard` | Card revealed on hover | `id`, `class`, `className` |
 | `DropdownMenu` | Menu triggered by a button | `label`, `defaultValue`, `defaultOpen`, `open`, `onOpenChange`, `id`, `class`, `className` |
 | `ContextMenu` | Right-click menu | `class`, `className` |
@@ -329,6 +330,29 @@ field, and following the link focuses it. `id` is the `id` of the control:
 `--krate-textarea-max-height` (default 60vh), where it scrolls. `showCount` shows
 the number of characters, with the limit when `maxLength` is set. Both work
 without page JavaScript, through a small inline script.
+
+## Command palette
+
+```tsx
+import { CommandDialog } from '@krate/components';
+import { useRouter } from '@krate/runtime';
+
+const router = useRouter();
+
+<CommandDialog
+  triggerLabel="Search"
+  items={[
+    { value: "/projects", label: "Projects", group: "Pages" },
+    { value: "/settings", label: "Settings", group: "Pages", keywords: "profile account" },
+  ]}
+  onSelect={(value) => router.push(value)}
+/>
+```
+
+Put it in the layout so Ctrl+K (Cmd+K on a Mac) works on every page. `hotkey`
+changes the letter, and `hotkey={false}` turns the shortcut off. `triggerLabel`
+adds a button that opens it; without one there is only the shortcut, which touch
+screens do not have. The search starts empty each time.
 
 ## Props every component takes
 
