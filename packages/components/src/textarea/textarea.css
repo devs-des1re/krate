@@ -25,3 +25,18 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.krate-textarea[data-autogrow] {
+  field-sizing: content;
+  min-height: calc(var(--krate-rows) * 1lh + 18px);
+  max-height: var(--krate-textarea-max-height, 60vh);
+  resize: none;
+}
+.krate-textarea-count {
+  display: block;
+  margin-top: 4px;
+  color: var(--krate-text-muted, #737373);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

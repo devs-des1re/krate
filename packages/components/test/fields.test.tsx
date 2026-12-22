@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Input } from '../src/input/input';
 import { Textarea } from '../src/textarea/textarea';
+import { TEXTAREA_SCRIPT } from '../src/textarea/textarea-script';
 
 describe('Input', () => {
   it('passes native, aria and data attributes to the element', () => {
@@ -40,5 +41,24 @@ describe('Textarea', () => {
     expect(el.maxLength).toBe(20);
     expect(el.getAttribute('aria-invalid')).toBe('true');
     expect(el.className).toBe('krate-textarea b');
+  });
+
+  it('stays a plain textarea unless it grows or counts', () => {
+    expect((Textarea({}) as HTMLElement).tagName).toBe('TEXTAREA');
+    const el = Textarea({ id: 'bio', showCount: true, autoGrow: true, maxLength: 10, defaultValue: 'abc', 'aria-describedby': 'help' }) as HTMLElement;
+    const field = el.querySelector('textarea')!;
+    expect(el.querySelector('.krate-textarea-count')!.textContent).toBe('3 / 10');
+    expect(field.getAttribute('aria-describedby')).toBe('help krate-count-bio');
+    expect(field.hasAttribute('data-autogrow')).toBe(true);
+  });
+
+  it('updates the count while typing', () => {
+    new Function(TEXTAREA_SCRIPT)();
+    const el = Textarea({ id: 'note', showCount: true, maxLength: 10 }) as HTMLElement;
+    document.body.append(el);
+    const field = el.querySelector('textarea')!;
+    field.value = 'hello';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(el.querySelector('.krate-textarea-count')!.textContent).toBe('5 / 10');
   });
 });

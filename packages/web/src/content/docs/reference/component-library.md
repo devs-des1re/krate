@@ -45,7 +45,7 @@ import { Button, Card, CardGrid, Badge, Aside, Steps, Tabs, Tooltip } from '@kra
 | `Slider` | Range slider | `min`, `max`, `step`, `defaultValue`, `label`, `name`, `disabled`, `id`, `class`, `className`, `onChange`, `onInput` (optional: only a slider that passes a handler hydrates) |
 | `Select` / `NativeSelect` | Searchable select / native `<select>` | Select: `options`, `placeholder`, `name`, `label`, `defaultValue`, `disabled`, `id`, `class`, `className`; NativeSelect: `name`, `label`, `placeholder`, `options`, `defaultValue`, `disabled`, `id`, `required`, `class`, `className` |
 | `Input` | Text input | `type`, `value`, `defaultValue` and the native attributes and events of `<input>`: `min`, `max`, `step`, `pattern`, `minLength`, `maxLength`, `required`, `readonly`, `disabled`, `aria-*`, `data-*`, `onInput`, `onChange`, `onBlur`, ... |
-| `Textarea` | Multi-line text input | `value`, `defaultValue`, `rows` and the native attributes and events of `<textarea>`, as on `Input` |
+| `Textarea` | Multi-line text input | `value`, `defaultValue`, `rows`, `autoGrow`, `showCount` and the native attributes and events of `<textarea>`, as on `Input` |
 | `Label` | Form label | `htmlFor`, `disabled`, `required`, `class`, `className`, `id` |
 | `Form` | Form container (`Form.ErrorSummary`/`Form.Field`/`Form.Input`/`Form.Textarea`/`Form.Submit`) | `action`, `method`, `class`, `className`, `id` |
 | `OTPField` | One-time-password input | `length`, `value`, `name`, `onValueChange`, `disabled`, `label`, `autoFocus`, `onComplete` |
@@ -318,6 +318,17 @@ field, and following the link focuses it. `id` is the `id` of the control:
 
 `title` changes the heading ("Please fix these fields"). Nothing shows while
 `errors` is empty. Errors that appear later are announced by screen readers.
+
+## Textarea that grows and counts
+
+```tsx
+<Textarea name="bio" autoGrow showCount maxLength={200} />
+```
+
+`autoGrow` makes the field as tall as its text, starting at `rows` and stopping at
+`--krate-textarea-max-height` (default 60vh), where it scrolls. `showCount` shows
+the number of characters, with the limit when `maxLength` is set. Both work
+without page JavaScript, through a small inline script.
 
 ## Props every component takes
 
