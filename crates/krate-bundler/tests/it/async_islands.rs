@@ -881,3 +881,64 @@ export default async function Page() {
     assert_eq!(reads.len(), 1, "{reads:#?}");
     assert!(reads[0].contains("API_URL"), "{reads:#?}");
 }
+
+/// A component of an installed Krate package uses `<Link>` without an
+/// import, on the server and in an island of either kind.
+#[test]
+fn a_package_component_uses_the_built_in_tags() {
+    if !ready() {
+        return;
+    }
+    let dir = browser_project("async-islands-package-tags");
+    let cfg = config(dir.path());
+    write(
+        dir.path(),
+        "node_modules/@krate/kit/package.json",
+        r#"{"name":"@krate/kit","version":"1.0.0","type":"module","main":"src/index.tsx"}"#,
+    );
+    write(
+        dir.path(),
+        "node_modules/@krate/kit/src/index.tsx",
+        r#"export function Back(props) { return <p><Link href="/">{props.label}</Link></p>; }
+"#,
+    );
+    write(
+        dir.path(),
+        "src/form.tsx",
+        r#""use client";
+import { useState } from 'react';
+import { Back } from '@krate/kit';
+export function Form() {
+  const [n, setN] = useState(0);
+  return <div><button onClick={() => setN(n + 1)}>{n}</button><Back label="island" /></div>;
+}
+"#,
+    );
+    write(
+        dir.path(),
+        "src/pages/index.tsx",
+        r#"import { Back } from '@krate/kit';
+import { Form } from '../form';
+export const dynamic = 'force-static';
+export default async function Page() {
+  const label = await Promise.resolve('server');
+  return <main><Back label={label} /><Form /></main>;
+}
+"#,
+    );
+    write(
+        dir.path(),
+        "src/pages/plain.tsx",
+        r#"import { Form } from '../form';
+export default function Page() { return <main><Form /></main>; }
+"#,
+    );
+    let out = build(&cfg).unwrap_or_else(|e| panic!("{e:#?}"));
+    let errors: Vec<_> = out.diagnostics.iter().filter(|d| !d.is_warning()).collect();
+    assert!(errors.is_empty(), "{errors:#?}");
+    let page = read(&cfg.out_dir, "index.html");
+    assert!(page.contains(">server</a>"), "{page}");
+    assert!(page.contains(">island</a>"), "{page}");
+    let plain = read(&cfg.out_dir, "plain/index.html");
+    assert!(plain.contains(">island</a>"), "{plain}");
+}

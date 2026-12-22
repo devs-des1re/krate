@@ -287,6 +287,13 @@ pub fn is_krate_package_source(tiers: &TierAnalyzer, path: &str) -> bool {
         })
 }
 
+/// Whether an installed file is not Krate source: its JSX globals, if any,
+/// are its own. Project files and Krate source packages use the built-in
+/// tags without importing them.
+pub(crate) fn is_foreign_package(tiers: &TierAnalyzer, path: &str) -> bool {
+    in_node_modules(path) && !is_krate_package_source(tiers, path)
+}
+
 /// Whether a resolved import is an asset file.
 pub fn is_asset(path: &str) -> bool {
     Path::new(path)
@@ -2028,7 +2035,7 @@ impl SourceTransform for KrateTransform {
             let sheet = self.compiler.stylesheet(path)?;
             return Some(Ok(stylesheet_module(&sheet)));
         }
-        if (in_node_modules(path) && !is_krate_package_source(&self.compiler.tiers, path))
+        if is_foreign_package(&self.compiler.tiers, path)
             || is_vendor_file(path)
             || !is_script(path)
             || path.ends_with(".d.ts")
@@ -2117,7 +2124,7 @@ impl StyleTransform {
             return Some(self.compiler.asset_module(path));
         }
         if !path.ends_with(".css") {
-            if !Self::is_source(path) {
+            if !self.is_source(path) {
                 return strip_tier_decorators(path, source).map(Ok);
             }
             let stripped = strip_tier_decorators(path, source);
@@ -2149,8 +2156,9 @@ impl StyleTransform {
 }
 
 impl StyleTransform {
-    fn is_source(path: &str) -> bool {
-        krate_ir::modules::is_source_path(path) && !krate_frontend::resolve::in_node_modules(path)
+    fn is_source(&self, path: &str) -> bool {
+        krate_ir::modules::is_source_path(path)
+            && !is_foreign_package(&self.compiler.tiers, path)
     }
 }
 
@@ -2177,7 +2185,7 @@ impl SourceTransform for ServerTransform {
         if let Some(out) = style.unkeyed(path, source) {
             return style.keyed(path, source, Some(out));
         }
-        if path.split(['/', '\\']).any(|c| c == "node_modules")
+        if is_foreign_package(&self.compiler.tiers, path)
             || !krate_ir::modules::is_source_path(path)
         {
             let stripped = strip_tier_decorators(path, source);
