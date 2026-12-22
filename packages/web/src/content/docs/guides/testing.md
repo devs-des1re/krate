@@ -33,6 +33,8 @@ DOM. Extract logic into modules and test with **Vitest**:
 npm i -D vitest
 ```
 
+`create-krate-app --with vitest` sets this up in a new app.
+
 ```ts
 // src/lib/cart.test.ts
 import { describe, it, expect } from "vitest";

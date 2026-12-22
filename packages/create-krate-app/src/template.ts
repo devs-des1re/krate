@@ -64,12 +64,14 @@ export function copyTemplate(
   templateDir: string,
   destDir: string,
   vars: Record<string, string>,
+  skip: ReadonlySet<string> = new Set(),
 ): void {
   if (!existsSync(templateDir)) {
     throw new Error(`Template directory not found: ${templateDir}`);
   }
   for (const src of walkDir(templateDir)) {
     const rel = relative(templateDir, src);
+    if (skip.has(rel)) continue;
     const dest = join(destDir, templateDestRel(rel));
     mkdirSync(dirname(dest), { recursive: true });
     if (!TEXT_EXT.has(extname(src).toLowerCase())) {

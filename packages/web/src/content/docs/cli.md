@@ -52,12 +52,14 @@ and delegates to the same release channel as the running core package.
 krate init my-app
 krate create my-app            # alias
 krate init my-app --template krate
+krate init my-app --with auth,drizzle,vitest
 npx create-krate-app@latest my-app
 ```
 
 | Flag | Description |
 |------|-------------|
 | `-t`, `--template <react\|krate>` | Starter template: `react` (default) uses React idioms and typechecks out of the box; `krate` uses signals and native `class` |
+| `--with <names>` | Add-ons, comma separated or repeated: `auth` (`@krate/auth` with GitHub sign-in and a protected page), `drizzle` (Drizzle with SQLite, a schema, queries and an API route), `vitest` (config, a `test` script and a first test). `auth,drizzle` stores users and sessions in the database |
 | `--use-npm` / `--use-pnpm` / `--use-yarn` / `--use-bun` | Choose the package manager |
 | `--skip-install` (`--no-install`) | Skip dependency installation |
 | `--no-git` | Do not initialize a git repository |

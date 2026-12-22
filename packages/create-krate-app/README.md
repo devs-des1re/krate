@@ -24,6 +24,7 @@ create-krate-app [project-directory] [options]
 | Option          | Description                              |
 | --------------- | ---------------------------------------- |
 | `-t`, `--template <name>` | Starter template: `react` (default) or `krate` |
+| `--with <names>` | Add-ons, comma separated: `auth`, `drizzle`, `vitest` |
 | `--use-npm`     | Install dependencies with npm            |
 | `--use-pnpm`    | Install dependencies with pnpm           |
 | `--use-yarn`    | Install dependencies with yarn           |

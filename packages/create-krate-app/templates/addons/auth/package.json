@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@krate/auth": "__KRATE_VERSION__"
+  }
+}

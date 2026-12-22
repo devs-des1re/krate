@@ -8,6 +8,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { ADDON_NAMES, applyAddons, parseAddons, type AddonName } from './addons.js';
 import { writeEnvFiles } from './env.js';
 import { projectNames } from './names.js';
 import { detectPackageManager, localizeCommands, type PackageManager } from './package-manager.js';
@@ -51,6 +52,7 @@ interface Options {
   skipInstall: boolean;
   git: boolean;
   template: TemplateName;
+  addons: AddonName[];
 }
 
 const HELP = `
@@ -62,6 +64,7 @@ ${c.bold}Usage${c.reset}
 ${c.bold}Options${c.reset}
   -t, --template <name>   Starter template: react (default) or krate
                           react: React idioms (useState, className); krate: signals (createSignal, class)
+  --with <names>          Add-ons, comma separated: auth, drizzle, vitest
   --use-npm               Install dependencies with npm
   --use-pnpm              Install dependencies with pnpm
   --use-yarn              Install dependencies with yarn
@@ -93,6 +96,14 @@ function templateValue(flag: string, value: string | undefined): TemplateName {
     );
   }
   return t;
+}
+
+function addonValue(value: string | undefined): AddonName[] {
+  const names = value === undefined ? undefined : parseAddons(value);
+  if (!names) {
+    fail(`Invalid value for --with: ${value === undefined ? '(missing)' : JSON.stringify(value)}. Use a comma separated list of: ${ADDON_NAMES.join(', ')}.`);
+  }
+  return names;
 }
 
 async function promptTemplate(): Promise<TemplateName> {
@@ -128,6 +139,9 @@ function parseArgs(argv: string[]): Partial<Options> & { positional: string[] } 
       case '--template':
         opts.template = templateValue(arg, argv[++i]);
         break;
+      case '--with':
+        opts.addons = [...(opts.addons ?? []), ...addonValue(argv[++i])];
+        break;
       case '--skip-install':
       case '--no-install':
         opts.skipInstall = true;
@@ -149,6 +163,10 @@ function parseArgs(argv: string[]): Partial<Options> & { positional: string[] } 
       default:
         if (arg.startsWith('--template=')) {
           opts.template = templateValue('--template', arg.slice('--template='.length));
+          break;
+        }
+        if (arg.startsWith('--with=')) {
+          opts.addons = [...(opts.addons ?? []), ...addonValue(arg.slice('--with='.length))];
           break;
         }
         if (arg.startsWith('-')) {
@@ -230,12 +248,15 @@ async function main(): Promise<void> {
     `\n${c.bold}Creating a new Krate app in ${c.reset}${targetDir}\n\n`,
   );
 
-  copyScaffold(templatesRoot, template, targetDir, {
+  const vars = {
     __PROJECT_NAME__: names.pkg,
     __PROJECT_DISPLAY_NAME__: names.display,
     __KRATE_VERSION__: krateRange(pkg.version),
-  });
-  writeEnvFiles(targetDir);
+  };
+  const addons = ADDON_NAMES.filter((name) => parsed.addons?.includes(name));
+  copyScaffold(templatesRoot, template, targetDir, vars);
+  applyAddons(templatesRoot, targetDir, addons, vars);
+  writeEnvFiles(targetDir, addons);
   for (const file of ['README.md', 'AGENTS.md']) {
     const path = join(targetDir, file);
     writeFileSync(path, localizeCommands(readFileSync(path, 'utf-8'), packageManager));
@@ -253,7 +274,11 @@ async function main(): Promise<void> {
   process.stdout.write(`${c.bold}Next steps:${c.reset}\n`);
   process.stdout.write(`  cd ${/\s/.test(cdDir) ? JSON.stringify(cdDir) : cdDir}\n`);
   if (!installed) process.stdout.write(`  ${packageManager} install\n`);
+  if (addons.includes('drizzle')) process.stdout.write(`  ${run} db:push\n`);
   process.stdout.write(`  ${run} dev\n\n`);
+  if (addons.includes('auth')) {
+    process.stdout.write('Sign-in with GitHub needs AUTH_GITHUB_ID and AUTH_GITHUB_SECRET in .env.\n\n');
+  }
 }
 
 main().catch((err) => fail(err instanceof Error ? err.message : String(err)));
